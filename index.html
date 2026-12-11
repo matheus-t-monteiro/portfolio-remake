@@ -1,0 +1,973 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Matheus Monteiro · Product Designer</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700&family=Geist:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* =========================================================
+   TOKENS  (mirror the Figma "Foundations" page)
+   ========================================================= */
+:root{
+  /* Color · Light */
+  --color-background:#FAFAFA;
+  --color-surface:#F0F0F0;
+  --color-text:#121212;
+  --color-text-muted:#5B5B5B;
+  --color-border:#DBDBDB;
+  --color-media-placeholder:#E4E4E4;
+  --color-media-placeholder-ink:#868686;
+  --color-button-bg:#121212;
+  --color-button-text:#FAFAFA;
+  --color-button-glow:rgb(18 18 18 / .35);
+  --color-button-hover-overlay:rgb(255 255 255 / .10);
+  --color-status-available:#3F9D31;
+
+  /* Type families */
+  --font-display:"Bricolage Grotesque", system-ui, sans-serif;
+  --font-body:"Geist", system-ui, sans-serif;
+
+  /* Layout */
+  --sidebar-w:25vw;
+  --content-w:75vw;
+  --bar-h:56px;
+
+  /* Motion */
+  --ease-out:cubic-bezier(.22,1,.36,1);
+  --ease-in:cubic-bezier(.55,0,1,.45);
+  --ease-gentle:cubic-bezier(.33,1,.68,1);
+  --t-page:250ms;
+  --drift:36px;
+  --t-curtain:550ms;
+  --ease-curtain:cubic-bezier(.65,0,.35,1);
+
+  /* Fluid scale: max at 1440px+, min at 1024px and below (desktop). Mobile resets below. */
+  --fs-display-xl:clamp(48px, 28.3077px + 1.92308vw, 56px);
+  --lh-display-xl:1.1429;
+  --fs-display-l:clamp(30px, 20.1538px + 0.96154vw, 34px);
+  --lh-display-l:1.1765;
+  --fs-display-m:clamp(26px, 16.1538px + 0.96154vw, 30px);
+  --lh-display-m:1.2000;
+  --fs-display-s:clamp(20px, 15.0769px + 0.48077vw, 22px);
+  --lh-display-s:1.2727;
+  --fs-body-l:clamp(17px, 14.5385px + 0.24038vw, 18px);
+  --lh-body-l:1.5556;
+  --fs-body-m:clamp(14px, 11.5385px + 0.24038vw, 15px);
+  --lh-body-m:1.6000;
+  --fs-body-sub:clamp(15px, 12.5385px + 0.24038vw, 16px);
+  --lh-body-sub:1.5000;
+  --fs-body-meta:clamp(13px, 10.5385px + 0.24038vw, 14px);
+  --lh-body-meta:1.4286;
+  --fs-caption:clamp(12px, 9.5385px + 0.24038vw, 13px);
+  --lh-caption:1.5385;
+  --fs-label-key:clamp(12px, 9.5385px + 0.24038vw, 13px);
+  --lh-label-key:1.5385;
+  --fs-ui:clamp(14px, 11.5385px + 0.24038vw, 15px);
+  --lh-ui:1.3333;
+  --fs-nav:clamp(13px, 10.5385px + 0.24038vw, 14px);
+  --lh-nav:1.4286;
+  --sidebar-pad-x:clamp(28px, 8.3077px + 1.92308vw, 36px);
+  --sidebar-pad-top:clamp(20px, 10.1538px + 0.96154vw, 24px);
+  --page-pad:clamp(20px, 10.1538px + 0.96154vw, 24px);
+  --media-gap:clamp(40px, 20.3077px + 1.92308vw, 48px);
+  --about-pad-x:clamp(80px, -18.4615px + 9.61538vw, 120px);
+  --about-gap:clamp(44px, 14.4615px + 2.88462vw, 56px);
+  --photo-w:clamp(272px, 153.8462px + 11.53846vw, 320px);
+  --photo-h:clamp(340px, 192.3077px + 14.42308vw, 400px);
+  --meta-key-w:clamp(64px, 24.6154px + 3.84615vw, 80px);
+}
+@media (prefers-color-scheme: dark){
+  :root{
+    --color-background:#0D0D0D;
+    --color-surface:#161616;
+    --color-text:#F5F5F5;
+    --color-text-muted:#A4A4A4;
+    --color-border:#292929;
+    --color-media-placeholder:#222222;
+    --color-media-placeholder-ink:#717171;
+    --color-button-bg:#F5F5F5;
+    --color-button-text:#0D0D0D;
+    --color-button-glow:rgb(245 245 245 / .35);
+    --color-button-hover-overlay:rgb(0 0 0 / .10);
+    --color-status-available:#6FB663;
+  }
+}
+
+/* Text styles */
+.display-xl{font:700 var(--fs-display-xl)/var(--lh-display-xl) var(--font-display);letter-spacing:-.03em}
+.display-l {font:700 var(--fs-display-l)/var(--lh-display-l) var(--font-display);letter-spacing:-.03em}
+.display-m {font:700 var(--fs-display-m)/var(--lh-display-m) var(--font-display);letter-spacing:-.03em}
+.display-s {font:600 var(--fs-display-s)/var(--lh-display-s) var(--font-display);letter-spacing:-.015em}
+.body-l    {font:400 var(--fs-body-l)/var(--lh-body-l) var(--font-body)}
+.body-m    {font:400 var(--fs-body-m)/var(--lh-body-m) var(--font-body)}
+.body-sub  {font:400 var(--fs-body-sub)/var(--lh-body-sub) var(--font-body)}
+.brief-q{color:var(--color-text);margin-bottom:.75em}
+.body-meta {font:400 var(--fs-body-meta)/var(--lh-body-meta) var(--font-body)}
+.caption   {font:400 var(--fs-caption)/var(--lh-caption) var(--font-body)}
+.eyebrow   {font:600 11px/16px var(--font-body);letter-spacing:.08em;text-transform:uppercase} /* fixed: already at the readable minimum */
+.label-key {font:600 var(--fs-label-key)/var(--lh-label-key) var(--font-body)}
+.muted{color:var(--color-text-muted)}
+
+/* =========================================================
+   BASE
+   ========================================================= */
+*,*::before,*::after{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%;scrollbar-gutter:stable} /* reserve the scrollbar's space so fixed bars never shift when scrolling locks */
+body{margin:0;background:var(--color-background);color:var(--color-text);font:400 15px/24px var(--font-body);-webkit-font-smoothing:antialiased}
+a{color:inherit;text-decoration:none}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
+h1,h2,h3,p,figure{margin:0}
+ul{list-style:none;margin:0;padding:0}
+:focus-visible{outline:2px solid var(--color-text);outline-offset:3px;border-radius:2px}
+[tabindex="-1"]:focus:not(:focus-visible){outline:none}
+.ip-inner:focus{outline:none}
+.icon{width:16px;height:16px;flex:none;display:block}
+.icon path{stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round;fill:none}
+
+/* =========================================================
+   LAYOUT · 25 / 75
+   ========================================================= */
+.layout{display:grid;grid-template-columns:var(--sidebar-w) var(--content-w);min-height:100dvh}
+.sidebar{
+  position:sticky;top:0;height:100vh;height:100dvh;overflow-y:auto;
+  background:var(--color-surface);border-right:1px solid var(--color-border);
+}
+.sidebar-inner{display:flex;flex-direction:column;justify-content:space-between;gap:24px;min-height:100%;padding:var(--sidebar-pad-top) var(--sidebar-pad-x) 40px}
+.sb-top{display:flex;flex-direction:column;justify-content:space-between;gap:32px;flex:1}
+.sb-info{display:flex;flex-direction:column;gap:28px}
+.sb-group{display:flex;flex-direction:column;gap:10px}
+.sb-group .items{display:flex;flex-direction:column;gap:6px}
+.identity{display:flex;flex-direction:column;gap:6px}
+/* About sidebar: bulleted lists, sections 20px apart, label 8px above its list */
+.sb-info--about{gap:32px}
+.sb-sections{display:flex;flex-direction:column;gap:20px}
+.sb-sections .sb-group{gap:8px}
+.bullets{list-style:disc;padding-left:22px;gap:0 !important}
+.bullets li::marker{color:var(--color-text)}
+/* Every sidebar footer is the same height (43px), so the resume button sits in the same spot on Home and About */
+.sb-bottom{display:flex;align-items:center;min-height:43px;padding-top:20px;border-top:1px solid transparent}
+.sb-bottom.nav-row{border-top-color:var(--color-border);justify-content:space-between;flex-wrap:wrap;gap:8px 16px}
+.nav-row .link--fwd{margin-left:auto}
+.content{min-width:0}
+.mobile-only{display:none}
+
+/* =========================================================
+   COMPONENTS
+   ========================================================= */
+/* Link: underline draws from the left, arrow drifts 4px onto the grid line */
+.link{display:inline-flex;align-items:center;gap:8px;font:500 var(--fs-ui)/var(--lh-ui) var(--font-body);color:var(--color-text);cursor:pointer}
+.link{white-space:nowrap}
+.link-label{background:linear-gradient(currentColor,currentColor) 0 100%/0 1px no-repeat;padding-bottom:2px;transition:background-size .2s var(--ease-out)}
+.link-arrow{transition:transform .2s var(--ease-out)}
+.link--fwd .link-arrow{transform:translateX(-4px)}
+.link--back .link-arrow{transform:translateX(4px)}
+.link:hover .link-label,.card:hover .link .link-label{background-size:100% 1px}
+.link:hover .link-arrow,.card:hover .link .link-arrow{transform:none}
+.link--nav{font:500 var(--fs-nav)/var(--lh-nav) var(--font-body);color:var(--color-text-muted);transition:color .2s var(--ease-out)}
+.link--nav .icon{width:14px;height:14px}
+.link--nav:hover{color:var(--color-text)}
+.link--large{font:600 var(--fs-display-s)/var(--lh-display-s) var(--font-display);letter-spacing:-.015em}
+.link--large .icon{width:20px;height:20px}
+.contact-link{display:inline-flex;align-items:center;gap:4px}
+/* Contact links: same underline draw as other links, arrow stays put */
+.contact-link:hover .link-label{background-size:100% 1px}
+
+/* Button: hover glow + 10% overlay, pressed 95% */
+.btn{
+  display:flex;align-items:center;justify-content:center;gap:8px;
+  padding:14px 20px;border-radius:8px;
+  background-color:var(--color-button-bg);color:var(--color-button-text);
+  font:600 var(--fs-ui)/var(--lh-ui) var(--font-body);
+  transition:box-shadow .15s var(--ease-out),transform .1s var(--ease-out),background-image .15s;
+}
+.btn:hover{box-shadow:0 0 16px 1px var(--color-button-glow);background-image:linear-gradient(var(--color-button-hover-overlay),var(--color-button-hover-overlay))}
+.btn:active{transform:scale(.95)}
+
+/* Availability status */
+.status{display:flex;align-items:center;gap:6px}
+.status-dot{width:12px;height:12px;border-radius:50%;display:grid;place-items:center;flex:none}
+.status-dot::after{content:"";width:6px;height:6px;border-radius:50%;background:var(--color-status-available)}
+/* Pulse: a copy of the ring expands out and fades, with a soft glow, every 2.4s */
+.status-dot{position:relative}
+.status-dot::before{
+  content:"";position:absolute;inset:0;border-radius:50%;
+  border:1.5px solid var(--color-status-available);
+  box-shadow:0 0 6px 1px var(--color-status-available);
+  opacity:0;animation:status-pulse 2.4s var(--ease-out) infinite;
+}
+@keyframes status-pulse{
+  0%{transform:scale(1);opacity:.7}
+  70%,100%{transform:scale(2.2);opacity:0}
+}
+
+/* Media placeholder (wireframe stand-in for images and video) */
+.media{display:flex;flex-direction:column;gap:10px}
+.ph{
+  width:100%;aspect-ratio:var(--ratio,4/3);border-radius:8px;
+  background:var(--color-media-placeholder);color:var(--color-media-placeholder-ink);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;font:500 14px/20px var(--font-body);
+}
+.ph .icon{width:40px;height:40px}
+.ph--media{position:relative;overflow:hidden}
+.ph--media img,.ph--media>video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
+.ph--media>.ph-label{display:none;flex-direction:column;align-items:center;gap:10px}
+.ph--media.missing>img,.ph--media.missing>video{display:none}
+.ph--media.missing>.ph-label{display:flex}
+.media figcaption{color:var(--color-text-muted)}
+
+/* Accordion: grows with gentle easing, text fades, + rotates into − */
+.acc{border-top:1px solid var(--color-border)}
+.acc-row{display:flex;justify-content:space-between;align-items:center;width:100%;padding:16px 0;font:500 var(--fs-ui)/var(--lh-ui) var(--font-body);text-align:left}
+.pm{position:relative;width:16px;height:16px;flex:none}
+.pm i{position:absolute;left:0;top:7px;width:16px;height:2px;border-radius:1px;background:var(--color-text);transition:transform .5s var(--ease-gentle)}
+.pm i.v{transform:rotate(90deg)}
+.acc.open .pm i.v{transform:rotate(0deg)}
+.acc-panel{display:grid;grid-template-rows:0fr;transition:grid-template-rows .5s var(--ease-gentle)}
+.acc.open .acc-panel{grid-template-rows:1fr}
+.acc-inner{overflow:hidden;opacity:0;transition:opacity .25s var(--ease-out)}
+.acc.open .acc-inner{opacity:1;transition:opacity .35s var(--ease-out) .1s}
+.acc-content{display:flex;flex-direction:column;gap:20px;padding:4px 0 24px}
+.acc-divider{height:1px;background:var(--color-border)}
+
+/* =========================================================
+   PAGES · DESKTOP
+   ========================================================= */
+/* Home feed */
+.feed{display:flex;flex-direction:column;gap:var(--page-pad);padding:var(--page-pad)}
+.card{display:flex;flex-direction:column;gap:16px}
+.card .ph{aspect-ratio:auto;height:max(420px,calc(100dvh - var(--page-pad) * 2 - 52px - 16px))}
+.card-caption{display:flex;justify-content:space-between;align-items:center;gap:24px}
+.card-titles{display:flex;flex-direction:column;gap:4px}
+
+/* Case study */
+.meta{display:flex;flex-direction:column;gap:10px}
+.meta-row{display:flex;gap:12px}
+.meta-row dt{width:var(--meta-key-w);flex:none;color:var(--color-text-muted)}
+.meta-row dd{margin:0}
+.meta-row,.meta-row dd{font:400 var(--fs-body-meta)/var(--lh-body-meta) var(--font-body)}
+.meta-row dt{font:600 var(--fs-label-key)/var(--lh-label-key) var(--font-body)}
+.case-media{display:flex;flex-direction:column;gap:var(--media-gap);padding:var(--page-pad)}
+.two-up{display:grid;grid-template-columns:1fr 1fr;gap:var(--page-pad)}
+
+/* About */
+.about-main{height:100dvh;overflow:auto;padding:var(--sidebar-pad-top) var(--about-pad-x) 48px;display:grid;grid-template-columns:fit-content(100%);justify-content:center;align-content:start;gap:var(--about-gap)}
+.about-hero{display:flex;align-items:flex-end;gap:var(--about-gap)}
+.about-hero .ph,.about-hero .photo{width:var(--photo-w);height:var(--photo-h);aspect-ratio:auto;flex:none}
+/* Real photos: fill their box, crop from the center, keep the face in frame */
+.photo{display:block;width:100%;object-fit:cover;object-position:50% 30%;border-radius:8px;background:var(--color-media-placeholder)}
+.quote{display:flex;flex-direction:column;gap:20px}
+/* each sentence of the quote on its own line; wrapping (narrow screens) is balanced so no word is left alone */
+.q-line{display:block;text-wrap:balance}
+/* each sentence of the About blurb on its own line, wrapped evenly */
+.bal{display:block;text-wrap:balance}
+/* the body takes its width from the photo + quote row, so its lines never run past the quote */
+.about-body{display:flex;flex-direction:column;gap:20px;contain:inline-size}
+
+/* =========================================================
+   PAGE TRANSITIONS (two phases: out 250ms ease-in, in 250ms ease-out)
+   Sidebar panel never moves; only its contents and the main area do.
+   ========================================================= */
+.swap{transition:transform var(--t-page) var(--ease-out),opacity var(--t-page) var(--ease-out)}
+.swap.is-leaving{transition-timing-function:var(--ease-in);opacity:0}
+.sidebar-inner.is-leaving{transform:translateX(calc(var(--drift) * -1))}
+.content.is-leaving{transform:translateX(var(--drift))}
+.content.is-leaving.dir-next{transform:translateX(calc(var(--drift) * -1))}
+.swap.is-entering{transition:none;opacity:0}
+.sidebar-inner.is-entering{transform:translateX(calc(var(--drift) * -1))}
+.content.is-entering{transform:translateX(var(--drift))}
+/* Home <-> About: name/role and the resume button sit in the same place on both pages,
+   so they stay put; only the sidebar content between and below them moves. */
+.sidebar-inner.keep-shared.is-leaving,.sidebar-inner.keep-shared.is-entering{opacity:1;transform:none}
+.keep-shared .sb-info>:not(.identity),.keep-shared .sb-bottom{transition:transform var(--t-page) var(--ease-out),opacity var(--t-page) var(--ease-out)}
+.keep-shared.is-leaving .sb-info>:not(.identity),.keep-shared.is-leaving .sb-bottom{transition-timing-function:var(--ease-in);opacity:0;transform:translateX(calc(var(--drift) * -1))}
+.keep-shared.is-entering .sb-info>:not(.identity),.keep-shared.is-entering .sb-bottom{transition:none;opacity:0;transform:translateX(calc(var(--drift) * -1))}
+/* Case study -> case study: the Back / Next project row stays put; only the content above it moves. */
+.sidebar-inner.keep-nav.is-leaving,.sidebar-inner.keep-nav.is-entering{opacity:1;transform:none}
+.keep-nav .sb-top{transition:transform var(--t-page) var(--ease-out),opacity var(--t-page) var(--ease-out)}
+.keep-nav.is-leaving .sb-top{transition-timing-function:var(--ease-in);opacity:0;transform:translateX(calc(var(--drift) * -1))}
+.keep-nav.is-entering .sb-top{transition:none;opacity:0;transform:translateX(calc(var(--drift) * -1))}
+.mbar-swap{transition:opacity var(--t-page) var(--ease-out)}
+.mbar-swap.is-leaving,.mbar-swap.is-entering{opacity:0}
+.mbar-swap.is-entering{transition:none}
+
+/* =========================================================
+   SHORT SCREENS (desktop layout, under 800px / 680px tall)
+   The sidebar keeps its type sizes and tightens the space between
+   groups so everything, resume button included, fits without scrolling.
+   ========================================================= */
+@media (min-width:768px) and (min-height:501px) and (max-height:800px){
+  .sidebar-inner{gap:16px;padding-bottom:28px}
+  .sb-top{gap:24px}
+  .sb-info{gap:22px}
+  .sb-info--about{gap:24px}
+  .sb-sections{gap:16px}
+}
+@media (min-width:768px) and (min-height:501px) and (max-height:680px){
+  .sidebar-inner{gap:12px;padding-bottom:16px}
+  .sb-top{gap:16px}
+  .sb-info{gap:18px}
+  .sb-info--about{gap:14px}
+  .sb-sections{gap:10px}
+  .sb-group,.sb-sections .sb-group{gap:6px}
+  .sb-bottom{padding-top:14px;min-height:37px}
+}
+
+/* =========================================================
+   MOBILE (under 768px wide, or under 500px tall: phones held sideways)
+   ========================================================= */
+@media (max-width:767px), (max-height:500px){
+  :root{
+    --fs-display-xl:56px;
+    --fs-display-l:34px;
+    --fs-display-m:30px;
+    --fs-display-s:22px;
+    --fs-body-l:18px;
+    --fs-body-m:15px;
+    --fs-body-sub:16px;
+    --fs-body-meta:14px;
+    --fs-caption:13px;
+    --fs-label-key:13px;
+    --fs-ui:15px;
+    --fs-nav:14px;
+    --sidebar-pad-x:36px;
+    --sidebar-pad-top:24px;
+    --page-pad:24px;
+    --media-gap:48px;
+    --about-pad-x:120px;
+    --about-gap:56px;
+    --photo-w:320px;
+    --photo-h:400px;
+    --meta-key-w:80px;
+  }
+  .layout{display:block}
+  .sidebar{display:none}
+  .mobile-only{display:block}
+  .desktop-only{display:none !important}
+  body{padding-top:var(--bar-h)}
+  body.has-bottom-bar{padding-bottom:64px}
+  body.info-open{overflow:hidden}
+
+  /* Top bar: always above the info panel. Opening Info pulls it down like the rail of a blind. */
+  .mbar{
+    position:fixed;inset:0 0 auto 0;height:var(--bar-h);z-index:20;display:flex;align-items:center;justify-content:space-between;padding:0 20px;
+    background:var(--color-background);border-bottom:1px solid var(--color-border);
+    transition:transform var(--t-curtain) var(--ease-curtain),box-shadow var(--t-curtain) var(--ease-curtain);
+  }
+  .info-open .mbar{transform:translateY(calc(100vh - var(--bar-h)));transform:translateY(calc(100dvh - var(--bar-h)));box-shadow:0 -1px 0 var(--color-border),0 -12px 24px -16px rgb(0 0 0 / .25)}
+  .mbar-swap{display:flex;align-items:center;justify-content:space-between;width:100%}
+  .mbar-name{transition:opacity .2s var(--ease-out)}
+  .info-open .mbar-name{opacity:0}
+  /* Info toggle: one fixed 44px button, + rotates into − (same icon as the accordions) */
+  .info-toggle{width:44px;height:44px;margin-right:-14px;display:grid;place-items:center;flex:none;transition:transform var(--t-curtain) var(--ease-curtain)}
+  .info-open .info-toggle .pm i.v{transform:rotate(0deg)}
+  /* the toggle rides against the bar so it stays pinned at the top while the curtain comes down */
+  .info-open .info-toggle{transform:translateY(calc(var(--bar-h) - 100vh));transform:translateY(calc(var(--bar-h) - 100dvh))}
+
+  /* Info panel: stays still and is uncovered from the top as the bar travels down (clip-path reveal) */
+  .info-panel{
+    position:fixed;left:0;right:0;top:0;height:calc(100dvh - var(--bar-h));z-index:10;
+    background:var(--color-background);clip-path:inset(0 0 100% 0);pointer-events:none;
+    transition:clip-path var(--t-curtain) var(--ease-curtain);
+  }
+  .info-open .info-panel{clip-path:inset(0 0 0 0);pointer-events:auto}
+  .ip-inner{height:100%;overflow:auto;display:flex;flex-direction:column;justify-content:space-between;gap:32px;padding:calc(40px + env(safe-area-inset-top)) 20px 32px}
+  /* the case study / About bottom bar tucks away while the curtain is down */
+  .bbar{transition:opacity .2s var(--ease-out)}
+  .info-open .bbar{opacity:0;pointer-events:none}
+  .ip-info{display:flex;flex-direction:column;gap:28px}
+  .ip-info .about-text{font:400 18px/28px var(--font-body)}
+
+  /* Bottom bar (case study) */
+  .bbar{position:fixed;inset:auto 0 0 0;height:64px;z-index:20;display:flex;align-items:center;justify-content:space-between;padding:0 20px;background:var(--color-background);border-top:1px solid var(--color-border)}
+
+  /* Home feed: full-bleed cards, pressed 98% */
+  .feed{padding:8px 0 40px;gap:28px}
+  .card{gap:12px;transition:transform .1s var(--ease-out)}
+  .card:active{transform:scale(.98)}
+  .card .ph{height:auto;aspect-ratio:390/488;border-radius:0}
+  .card-caption{padding:0 20px}
+  .card-caption .link{display:none}
+
+  /* Case study + About: hero first, brief in an accordion */
+  .case-media{padding:24px 20px 40px;gap:24px}
+  .m-hero .ph,.m-hero .photo{border-radius:0;aspect-ratio:var(--hero-ratio,390/292);height:auto}
+  .m-head{padding:24px 20px 0;display:flex;flex-direction:column;gap:24px}
+  .m-head > .display-l{margin-bottom:-12px}
+  .bbar[hidden]{display:none}
+  .two-up{grid-template-columns:1fr}
+  /* one shape for every case study image and video on mobile, the tall 484:560 of the two-up slots */
+  .case-media .ph,.m-hero .ph{aspect-ratio:484/560}
+  /* desktop recordings keep their own wide shape on phones, enlarged a touch so the app reads */
+  .case-media--wide .ph{aspect-ratio:var(--ratio)}
+  .case-media--wide .ph--media>video,.case-media--wide .ph--media img{transform:scale(1.08)}
+  .case-media--wide .two-up .ph--media img{transform:none}
+  .about-main{height:auto;overflow:visible;padding:28px 20px 32px;gap:28px;display:flex;flex-direction:column}
+  .about-body{contain:none}
+  .about-hero{display:none}
+}
+/* Phone held sideways: same mobile layout, but the big media is capped to the screen height
+   so a cover or hero never runs taller than what you can see */
+@media (min-width:768px) and (max-height:500px){
+  .card .ph{aspect-ratio:auto;height:calc(100dvh - var(--bar-h) - 88px)}
+  .m-hero .ph{aspect-ratio:auto;height:calc(100dvh - var(--bar-h) - 48px)}
+  /* the About portrait stays a portrait instead of a wide crop of the face */
+  .m-hero .photo{width:auto;aspect-ratio:800/1120;height:calc(100dvh - var(--bar-h) - 72px);
+    margin:24px max(20px, env(safe-area-inset-left)) 0;border-radius:8px}
+  /* keep text and controls clear of the notch / camera cutout */
+  .mbar,.bbar,.card-caption,.m-head,.case-media,.about-main,.ip-inner{
+    padding-left:max(20px, env(safe-area-inset-left));padding-right:max(20px, env(safe-area-inset-right))}
+}
+@media (min-width:768px) and (min-height:501px){ .mbar,.info-panel,.bbar{display:none !important} }
+
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{transition-duration:1ms !important;transition-delay:0s !important}
+  .status-dot::before{animation:none}
+}
+</style>
+</head>
+<body>
+
+<!-- Mobile chrome -->
+<header class="mbar mobile-only" id="mbar"><div class="mbar-swap" id="mbar-swap"></div></header>
+<div class="info-panel mobile-only" id="info-panel" role="dialog" aria-modal="true" aria-label="Info" aria-hidden="true" inert><div class="ip-inner" id="ip-inner" tabindex="-1"></div></div>
+<nav class="bbar mobile-only" id="bbar" hidden></nav>
+
+<div class="layout">
+  <aside class="sidebar"><div class="sidebar-inner swap" id="sidebar"></div></aside>
+  <main class="content swap" id="content"></main>
+</div>
+
+<script>
+/* =========================================================
+   CONTENT (placeholders; swap in real copy and media later)
+   ========================================================= */
+const PERSON = {
+  name: "Matheus Monteiro",
+  title: "Product Designer",
+  about: "Former teacher, now designing digital products.<br>Shillington Graduate. Based in Washington, DC.",
+  email: "mailto:hello@example.com",
+  linkedin: "https://www.linkedin.com/in/matheus-tornaghi-monteiro",
+  location: "Washington, DC",
+  availability: "Open to work",
+  resume: "resume.pdf",
+  education: ["Graphic Design Graduate, Shillington", "MBA in International Relations, FGV", "BA in History, UFBA"],
+  languages: ["English", "Portuguese", "Spanish", "French"],
+  interests: ["Reading History books", "Cycling in parks", "Taking care of plants", "Watching Arsenal FC"],
+  photo: "assets/profile.jpg",
+  quote: ["Most people watch the show.", "I need to know how it’s made."],
+  bio: [
+    "Growing up, my parents worked in theaters and on TV sets, which meant I spent a lot of time backstage. I got to see the rigging, the lighting rigs, the seams holding a production together before anyone in the audience arrived. That early exposure planted something permanent in me: a need to understand what’s behind any well-crafted surface. That curiosity showed up in everything. In the comics I obsessed over. The video games I played and studied. The stop motion animations I’d build with action figures, just to understand how a story could move.",
+    "That same drive carried me into an academic path in History and International Relations. I needed to answer bigger versions of the same question: how did we get here? What I found was a deep appreciation for the human narrative, the story that civilizations have been telling and retelling since the dawn of writing. My binational upbringing between the US and Brazil, and coming of age in New York, made that story personal. Growing up between cultures sharpened my sensitivity to difference, but it also revealed the universal threads that connect us across all of it.",
+    "My path into design wasn’t direct. I spent years teaching English, a career that sharpened my communication instincts and my ability to translate complex ideas for different audiences. It was through teaching designers that I first encountered the field up close, and the more I learned, the more I recognized it: this was the synthesis I had been circling my entire life.",
+    "Design brings together the visual language I fell in love with as a kid, the humanist thinking I developed through history and culture, and that lifelong compulsion to understand how things work. And then make them work better."
+  ]
+};
+const QUESTION = "One question that sums up the problem?";
+const PROBLEM = "Two to four sentences on who the user is, what is getting in their way, and why it matters to the business. Keep it tight so it fits without scrolling.";
+const SOLUTION = "Two to four sentences on what you designed and the key decision behind it. The media on the right carries the detail.";
+/* Media for a project. A file that isn't in the folder yet shows as a labeled placeholder,
+   so the page can be laid out before the images and videos arrive.
+   Images: .jpg/.png/.webp. Videos: .mp4 (muted loops). Paths are relative to this file. */
+const TULA = "assets/tula/";
+const CUE = "assets/cue/";
+const PROJECTS = [
+  { slug:"cue", title:"Cue · AI Language Coach",
+    card:"Learning with AI you can trust",
+    meta:"Cue · Web app · EdTech", short:"Cue · Web app · EdTech",
+    role:"Product Designer", type:"Concept", tools:"Figma / Adobe CC / Claude",
+    question:"How can you trust an AI tutor is correcting you properly?",
+    problem:"AI tutors sound just as confident when they’re wrong. A learner still building their English can’t tell a good correction from a bad one, so a single wrong note can teach the wrong rule, with nothing to check it against.",
+    solution:"Cue is a web platform for practicing workplace English, designed around visible signs of trust. Every coach note cites the course lesson it comes from. The coach only knows those lessons, so it never corrects from guesswork. And when an answer could go either way, it says so and hands the line to a human tutor.",
+    mobileWide:true,
+    cover:{ src:CUE+"01-cover.jpg", srcMobile:CUE+"01-cover-mobile.jpg", label:"Cue · Practice call", alt:"A MacBook showing Cue mid-call: the coach note “Finish takes by, not until” beside the transcript, on a lilac and mint gradient" },
+    hero:{ src:CUE+"01-cover-mobile.jpg", label:"Cue · Practice call", alt:"A MacBook showing Cue mid-call: the coach note “Finish takes by, not until” beside the transcript, on a lilac and mint gradient" },
+    media:[
+      { src:CUE+"01-hero.jpg", label:"Cue · Practice call", ratio:"992/620", desktopOnly:true,
+        alt:"A MacBook showing Cue mid-call: the coach note “Finish takes by, not until” beside the transcript, on a lilac and mint gradient",
+        caption:"The coach steps in: the call pauses, and the note names the lesson behind the fix · IMAGE" },
+      { src:CUE+"01-home-start-new-call.mp4", poster:CUE+"01-home-start-new-call.jpg", label:"Home", ratio:"16/9",
+        alt:"Cue’s home screen with the next lesson, a practice call and a live tutor session",
+        caption:"Home: after your first lesson, Cue points you to a practice call that uses what you just learned · VIDEO" },
+      { src:CUE+"02-set-up-the-call.mp4", poster:CUE+"02-set-up-the-call.jpg", label:"Set up the call", ratio:"16/9",
+        alt:"Setting up a product status update with Sarah, your manager: tone, accent, goal and Practice mode",
+        caption:"Set up: pick the scenario, who you’ll talk to and what you want out of it, then test your mic · VIDEO" },
+      { src:CUE+"03-coach-corrects-you.mp4", poster:CUE+"03-coach-corrects-you.jpg", label:"The call", ratio:"16/9",
+        alt:"A live call with Sarah, with the transcript filling in on the left",
+        caption:"The call: Sarah talks, you answer, and the transcript keeps up beside you · VIDEO" },
+      { src:CUE+"04-look-up-the-lesson.mp4", poster:CUE+"04-look-up-the-lesson.jpg", label:"Look up the lesson", ratio:"16/9",
+        alt:"The lesson on by vs. until opens beside the paused call",
+        caption:"Look it up: the lesson behind the note opens next to the call, then takes you back to it · VIDEO" },
+      { src:CUE+"05-correct-the-error.mp4", poster:CUE+"05-correct-the-error.jpg", label:"Fix it", ratio:"16/9",
+        alt:"The coach’s note: Finish takes by, not until, with a suggested line and buttons to try again or continue",
+        caption:"Fix it: the coach pauses the call, shows what to say instead and lets you try the answer again · VIDEO" },
+      { src:CUE+"06-coach-unsure-send-to-tutor.mp4", poster:CUE+"06-coach-unsure-send-to-tutor.jpg", label:"Coach unsure", ratio:"16/9",
+        alt:"The call continues while a line the coach isn’t sure about is flagged for the tutor in the transcript",
+        caption:"When it isn’t sure: the coach doesn’t guess, it flags the line for your tutor and the call goes on · VIDEO" },
+      { pair:[
+        { src:CUE+"09-coach-notes.jpg", label:"Coach notes", ratio:"484/560",
+          alt:"Two coach note cards on the gradient: Finish takes by, not until, and This could go either way, marked Cue isn’t sure",
+          caption:"Two kinds of note: a clear mistake gets a fix and a retry, an answer that could go either way goes to your tutor · IMAGE" },
+        { src:CUE+"10-why-this.jpg", label:"Why this?", ratio:"484/560",
+          alt:"The coach note with its Why this note? popover open, quoting the lesson and explaining how Cue decided",
+          caption:"Why this?: every note shows the lesson it comes from and how Cue decided, so you can check its reasoning · IMAGE" } ] },
+      { src:CUE+"07-review-the-call.mp4", poster:CUE+"07-review-the-call.jpg", label:"Review", ratio:"16/9",
+        alt:"The call has ended, with the full transcript and a button to see your review",
+        caption:"Review: the call ends with everything you said, what you fixed and what’s waiting for your tutor · VIDEO" }
+    ] },
+  { slug:"tula", title:"Tula · Batch Receipt Upload",
+    card:"Turning a shoebox of receipts into a clear picture",
+    meta:"Tula · iOS app · FinTech", short:"Tula · iOS app · FinTech",
+    role:"Product Designer", type:"Concept", tools:"Figma / Adobe CC / Claude",
+    question:"How does someone with no accountant and no spare time keep track of their business?",
+    problem:"Jon sells homemade chocolate at a farmers market, on Etsy and to two coffee shops. His receipts sit in a shoebox, and he only finds out how the business is doing at tax time.",
+    solution:"Tula is a bookkeeping app that turns receipts into a clear picture of where the money goes. For Jon, I designed a batch upload flow that meets him in his mess. He scans the whole stack in one go, fixes only the receipts Tula couldn’t read, then confirms everything else in one tap. Calm, plain-language copy keeps the stress out of every step.",
+    cover:{ src:TULA+"01-cover.jpg", label:"01 · Balance in Progress", alt:"Tula’s Balance in Progress screen, with soft rings behind the title, on an iPhone lying flat on an oak desk between a laptop, a coffee mug and a plant" },
+    hero:{ src:TULA+"01-hero-mobile.jpg", label:"01 · Balance in Progress", alt:"Tula’s Balance in Progress screen, with soft rings behind the title, on an iPhone lying flat on an oak desk between a laptop, a coffee mug and a plant" },
+    media:[
+      { src:TULA+"01-hero.jpg", label:"01 · Balance in Progress", ratio:"992/620", desktopOnly:true,
+        alt:"Tula’s Balance in Progress screen, with soft rings behind the title, on an iPhone lying flat on an oak desk between a laptop, a coffee mug and a plant",
+        caption:"Balance in Progress: Tula sorts the receipts while Jon gets on with his day · IMAGE" },
+      { pair:[
+        { src:TULA+"02-shoebox.jpg", label:"02 · Jon’s shoebox", ratio:"484/560", alt:"An open shoebox overflowing with crumpled paper receipts on a sage green plaster surface, its lid set beside it",
+          caption:"Where Jon starts: a shoebox of receipts and no picture of the business · PHOTO" },
+        { src:TULA+"03-capture-sage.mp4", poster:TULA+"03-capture-sage.jpg", label:"03 · Capture", ratio:"484/560",
+          alt:"From Home, Jon taps the camera and scans receipts one after another; each capture joins a row of thumbnails",
+          caption:"Capture: tap the camera on Home and scan the stack in sequence, a soft flash confirms each one · VIDEO" } ] },
+      { src:TULA+"04-analysis-sage.mp4", poster:TULA+"04-analysis-sage.jpg", label:"04 · Analysis", ratio:"992/620",
+        alt:"A Balance in Progress screen with slowly breathing rings, then Home showing Tula analyzing 27 expenses as each receipt scans",
+        caption:"Analysis: rings paced like a slow breath while Tula reads, then Home shows the receipts being sorted · VIDEO" },
+      { src:TULA+"05-review-sage.mp4", poster:TULA+"05-review-sage.jpg", label:"05 · Review", ratio:"992/620",
+        alt:"A notification says Tula has read all 27 receipts. The review list opens with the two receipts that need details, asking Who was this from?, and each one joins the ready list once filled in",
+        caption:"Review: the two receipts Tula couldn’t read come first, asking “Who was this from?” instead of “Unknown vendor” · VIDEO" },
+      { pair:[
+        { src:TULA+"06-submit-cascade-sage.mp4", poster:TULA+"06-submit-cascade-sage.jpg", label:"06 · Submit cascade", ratio:"484/560",
+        alt:"Tapping Submit checks off every receipt that looks right in a cascade, and the count runs down from 26 to 1",
+        caption:"Decision: 27 receipts used to mean 27 confirmations, even with 25 read correctly. Now one tap checks them all off · VIDEO" },
+        { src:TULA+"07-confirm-receipt-sage.mp4", poster:TULA+"07-confirm-receipt-sage.jpg", label:"07 · Confirming a receipt", ratio:"484/560",
+        alt:"Review Receipts screen: tapping a receipt’s circle checks it off, the card slides away and the counter drops from 27 to 26",
+        caption:"Still in control: confirm one receipt at a time if you’d rather, and the counter drops by one · VIDEO" } ] },
+      { src:TULA+"08-done-sage.mp4", poster:TULA+"08-done-sage.jpg", label:"08 · Done", ratio:"992/620",
+        alt:"Balance Restored: the expense summary for January to March fills in category by category to a total of $2,193.71, then Home shows the new receipts and a Spend over time graph",
+        caption:"Done: Balance Restored, the quarter category by category, then a spending graph waiting on Home · VIDEO" }
+    ] }
+];
+
+/* =========================================================
+   ICONS + SMALL TEMPLATES
+   ========================================================= */
+const ICON = {
+  right:'M5 12h14M13 6l6 6-6 6', left:'M19 12H5M11 6l-6 6 6 6', down:'M12 5v14M6 13l6 6 6-6',
+  upRight:'M7 17L17 7M8 7h9v9', image:'M4 5h16v14H4zM4 16l5-5 4 4 3-3 4 4M9.5 9.5h.01', play:'M8 5l11 7-11 7z', close:'M6 6l12 12M18 6L6 18'
+};
+const icon = (n, cls="") => `<svg class="icon ${cls}" viewBox="0 0 24 24" aria-hidden="true"><path d="${ICON[n]}"/></svg>`;
+const photo = (alt) => `<img class="photo" src="${PERSON.photo}" alt="${alt}" width="800" height="1120" decoding="async">`;
+const ph = (label, ratio, kind="image") => `<div class="ph" style="--ratio:${ratio}">${icon(kind)}<span>${label}</span></div>`;
+const isVideo = src => /\.(mp4|webm|mov)$/i.test(src);
+// Real media inside the same .ph box, so cards, heroes and the cover-to-hero morph work unchanged
+const asset = (m, ratio = m.ratio) => {
+  if (!m || !m.src) return ph(m ? m.label : "Image", ratio);
+  const miss = `onerror="this.closest('.ph').classList.add('missing')"`;
+  // Videos with a poster keep showing it if the file can't play; reduced-motion visitors get the still only
+  const still = m.poster && matchMedia("(prefers-reduced-motion: reduce)").matches;
+  if (isVideo(m.src) && still) return `<div class="ph ph--media" style="--ratio:${ratio}"><img src="${m.poster}" alt="${m.alt || m.label}" decoding="async"></div>`;
+  const el = isVideo(m.src)
+    ? `<video src="${m.src}" ${m.poster ? `poster="${m.poster}"` : ""} autoplay muted loop playsinline preload="metadata" aria-label="${m.alt || m.label}" ${m.poster ? "" : miss}></video>`
+    : `${m.srcMobile ? `<picture style="display:contents"><source media="(max-width:767px), (max-height:500px)" srcset="${m.srcMobile}">` : ""}<img src="${m.src}" alt="${m.alt || m.label}" loading="lazy" decoding="async" ${miss}>${m.srcMobile ? "</picture>" : ""}`;
+  return `<div class="ph ph--media" style="--ratio:${ratio}">${el}<span class="ph-label">${icon(isVideo(m.src) ? "play" : "image")}<span>${m.label}</span></span></div>`;
+};
+const GENERIC_MEDIA = [
+  { label:"Hero image · final solution", ratio:"992/620", desktopOnly:true, caption:"Caption: one line on what this shows and why it matters." },
+  { pair:[ { label:"Image · before", ratio:"484/560", caption:"Caption: short explainer." }, { label:"Image · after", ratio:"484/560", caption:"Caption: short explainer." } ] },
+  { label:"Video · prototype walkthrough", ratio:"16/9", caption:"Caption: what the viewer is watching, in one line." },
+  { label:"Image · process, flows or research", ratio:"992/700", desktopOnly:true, caption:"Caption: short explainer." },
+  { label:"Image · detail or edge case", ratio:"992/620", caption:"Caption: short explainer." }
+];
+const fig = m => `<figure class="media${m.desktopOnly ? " desktop-only" : ""}">${asset(m)}<figcaption class="caption">${m.caption}</figcaption></figure>`;
+const linkFwd  = (href, label, cls="") => `<a class="link link--fwd ${cls}" href="${href}"><span class="link-label">${label}</span><span class="link-arrow">${icon("right")}</span></a>`;
+const linkBack = (href, label) => `<a class="link link--nav link--back" href="${href}"><span class="link-arrow">${icon("left")}</span><span class="link-label">${label}</span></a>`;
+const fakeLink = label => `<span class="link link--fwd"><span class="link-label">${label}</span><span class="link-arrow">${icon("right")}</span></span>`;
+const btnResume = () => `<a class="btn" href="${PERSON.resume}" download><span>Download resume</span></a>`;
+const group = (title, inner) => `<div class="sb-group"><h2 class="eyebrow muted">${title}</h2>${inner}</div>`;
+const list = items => `<ul class="items bullets">${items.map(i => `<li class="body-m">${i}</li>`).join("")}</ul>`;
+const identity = (size="display-l") => `<div class="identity"><h1 class="${size}">${PERSON.name}</h1><p class="body-sub muted">${PERSON.title}</p></div>`;
+const contact = () => group("Contact", `<div class="items">
+  <a class="contact-link body-m" href="${PERSON.email}"><span class="link-label">Email</span>${icon("upRight")}</a>
+  <a class="contact-link body-m" href="${PERSON.linkedin}" target="_blank" rel="noopener"><span class="link-label">LinkedIn</span>${icon("upRight")}</a>
+  <p class="status body-m"><span class="status-dot" aria-hidden="true"></span>${PERSON.availability}</p></div>`);
+const aboutGroup = (textCls="body-m") => group("About", `<p class="${textCls}">${PERSON.about.split("<br>").map(l => `<span class="bal">${l}</span>`).join("")}</p><div>${linkFwd("#/about","Read More","link--nav")}</div>`);
+const metaList = p => `<dl class="meta">
+  <div class="meta-row"><dt>Role</dt><dd>${p.role}</dd></div>
+  <div class="meta-row"><dt>Type</dt><dd>${p.type}</dd></div>
+  <div class="meta-row"><dt>Tools</dt><dd>${p.tools}</dd></div></dl>`;
+const brief = (p = {}) => `${group("The problem", `<p class="body-m brief-q">${p.question || QUESTION}</p><p class="body-m">${p.problem || PROBLEM}</p>`)}${group("The solution", `<p class="body-m">${p.solution || SOLUTION}</p>`)}`;
+const mobileBar = () => `<a class="display-s mbar-name" href="#/">${PERSON.name}</a>
+          <button class="info-toggle" id="info-toggle" aria-expanded="false" aria-controls="info-panel" aria-label="Show info"><span class="pm" aria-hidden="true"><i></i><i class="v"></i></span></button>`;
+const accordion = (label, inner) => `<div class="acc"><button class="acc-row" aria-expanded="false"><span>${label}</span><span class="pm" aria-hidden="true"><i></i><i class="v"></i></span></button><div class="acc-panel"><div class="acc-inner"><div class="acc-content">${inner}</div></div></div><div class="acc-divider"></div></div>`;
+
+/* =========================================================
+   PAGES  (each returns sidebar, main, mobile top bar, mobile bottom bar)
+   ========================================================= */
+function home(){
+  return {
+    sidebar: `<div class="sb-top"><div class="sb-info">${identity()}${aboutGroup()}${contact()}</div>${btnResume()}</div>
+              <div class="sb-bottom"><p class="caption muted">© 2026 ${PERSON.name}</p></div>`,
+    main: `<div class="feed">${PROJECTS.map(p => `
+      <a class="card" href="#/work/${p.slug}">
+        ${p.cover ? asset(p.cover, "1032/900") : ph("Project cover · hero image or looping video","1032/900")}
+        <div class="card-caption"><div class="card-titles"><h2 class="display-s">${p.card || p.title}</h2>
+          <p class="body-meta muted desktop-only">${p.meta}</p><p class="body-meta muted mobile-only">${p.short}</p></div>
+          ${fakeLink("View case study")}</div>
+      </a>`).join("")}</div>`,
+    bar: mobileBar(),
+    bottom: null
+  };
+}
+function caseStudy(slug){
+  const i = Math.max(0, PROJECTS.findIndex(p => p.slug === slug)), p = PROJECTS[i], next = PROJECTS[(i + 1) % PROJECTS.length];
+  const media = (p.media || GENERIC_MEDIA).map(m => m.pair ? `<div class="two-up">${m.pair.map(fig).join("")}</div>` : fig(m)).join("");
+  const heroMedia = p.media ? (p.hero || p.media[0]) : null;
+  return {
+    sidebar: `<div class="sb-top"><div class="sb-info"><h1 class="display-l">${p.title}</h1>${metaList(p)}${brief(p)}</div></div>
+              <div class="sb-bottom nav-row">${linkBack("#/","Back")}${linkFwd(`#/work/${next.slug}`,"Next project","link--nav")}</div>`,
+    main: `<div class="mobile-only m-hero">${heroMedia ? asset(heroMedia, "390/292") : ph("Hero image · full bleed","390/292")}</div>
+           <div class="mobile-only m-head"><h1 class="display-l">${p.title}</h1>${metaList(p)}${accordion("Read the brief", brief(p))}</div>
+           <div class="case-media${p.mobileWide ? " case-media--wide" : ""}">${media}</div>`,
+    bar: mobileBar(),
+    bottom: `${linkBack("#/","Back")}${linkFwd(`#/work/${next.slug}`,"Next project","link--nav")}`
+  };
+}
+function about(){
+  const sections = `<div class="sb-sections">${group("Education", list(PERSON.education))}${group("Language", list(PERSON.languages))}${group("Interests", list(PERSON.interests))}</div>`;
+  const q = PERSON.quote.map((l, i, a) => `<span class="q-line">${i === 0 ? "“" : ""}${l}${i === a.length - 1 ? "”" : ""}</span>`).join("");
+  const quote = `<figure class="quote"><blockquote class="display-m" style="margin:0">${q}</blockquote></figure>`;
+  const bio = `<div class="about-body">${PERSON.bio.map(t => `<p class="body-l">${t}</p>`).join("")}</div>`;
+  return {
+    sidebar: `<div class="sb-top"><div class="sb-info sb-info--about">${identity()}${sections}</div>${btnResume()}</div>
+              <div class="sb-bottom nav-row">${linkBack("#/","Back")}</div>`,
+    main: `<div class="mobile-only m-hero" style="--hero-ratio:390/440">${photo("Portrait of Matheus Monteiro")}</div>
+           <div class="mobile-only m-head"><div class="identity"><h1 class="display-l">${PERSON.name}</h1><p class="body-sub muted">${PERSON.title}</p></div>${accordion("Background", sections)}</div>
+           <div class="about-main">
+             <div class="about-hero">${photo("Portrait of Matheus Monteiro")}${quote}</div>
+             <div class="mobile-only">${quote.replace('class="display-l"','class="display-m"')}</div>
+             ${bio}
+             <div class="mobile-only">${btnResume()}</div>
+           </div>`,
+    bar: mobileBar(),
+    bottom: linkBack("#/","Back")
+  };
+}
+/* Old project names that should keep working after a rename, e.g. { "pharmacy": "pharmacy-login" } */
+const PROJECT_ALIASES = {};
+const routes = hash => {
+  const h = (hash || "#/").replace(/^#/, "");
+  const m = h.match(/^\/work\/([\w-]+)/);
+  if (m){
+    const slug = PROJECT_ALIASES[m[1]] || m[1];
+    if (PROJECTS.some(p => p.slug === slug)){
+      if (slug !== m[1]) history.replaceState(null, "", `#/work/${slug}`);
+      return { key:"work:" + slug, view: () => caseStudy(slug), page:"work" };
+    }
+    // unknown project: quietly swap the link for Home, without adding a step to Back
+    history.replaceState(null, "", "#/");
+    return { key:"home", view: home, page:"home" };
+  }
+  if (h.startsWith("/about")) return { key:"about", view: about, page:"about" };
+  return { key:"home", view: home, page:"home" };
+};
+
+/* =========================================================
+   RENDER + TRANSITIONS
+   ========================================================= */
+const $ = id => document.getElementById(id);
+const els = { sidebar:$("sidebar"), content:$("content"), bar:$("mbar-swap"), bottom:$("bbar"), panel:$("info-panel"), ipInner:$("ip-inner") };
+const isMobile = () => matchMedia("(max-width: 767px), (max-height: 500px)").matches;
+// leaving the mobile layout (window widened, tablet rotated): the Info panel can't exist there, so close it on the spot
+matchMedia("(max-width: 767px), (max-height: 500px)").addEventListener("change", e => { if (!e.matches) closeInfo(true); });
+const reduced = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
+const wait = ms => new Promise(r => setTimeout(r, ms));
+let current = null, busy = false, pending = null;
+
+/* Home remembers where you were in the feed: Back (link or browser) returns you to that card.
+   Tapping the name in the mobile top bar is the way to start the feed fresh from the top. */
+/* If you moved on with Next project, Back lands on the card of the project you were actually on,
+   placed where the card you originally tapped sat, so the hero always has a visible card to return to. */
+let homeScroll = 0, freshHome = false, tapped = null, leavingSlug = null;
+if ("scrollRestoration" in history) history.scrollRestoration = "manual";
+document.addEventListener("click", e => {
+  const card = e.target.closest(".card");
+  if (card) tapped = { slug: card.getAttribute("href").split("/").pop(), top: card.getBoundingClientRect().top };
+}, true);
+function placeScroll(route){
+  if (route.page !== "home" || freshHome){ scrollTo(0, 0); freshHome = false; return; }
+  if (leavingSlug && (!tapped || leavingSlug !== tapped.slug)){
+    const card = els.content.querySelector(`.card[href="#/work/${leavingSlug}"]`);
+    if (card){
+      const first = els.content.querySelector(".card");
+      const top = tapped ? tapped.top : first.getBoundingClientRect().top + scrollY;   // no tap yet: where the first card sits
+      scrollTo(0, card.getBoundingClientRect().top + scrollY - top);
+      tapped = { slug: leavingSlug, top };
+      return;
+    }
+  }
+  scrollTo(0, homeScroll);
+}
+document.addEventListener("click", e => {
+  if (!e.target.closest(".mbar-name")) return;
+  freshHome = true;
+  if (current && current.page === "home"){ e.preventDefault(); freshHome = false; scrollTo({top:0, behavior: reduced() ? "auto" : "smooth"}); }
+});
+
+/* After a page change, focus lands on the new page's title so keyboard and screen reader users start there.
+   Programmatic focus doesn't show a ring after a mouse click or tap, only after keyboard use. */
+function focusTitle(){
+  const title = [...document.querySelectorAll("#sidebar h1, #content h1")].find(h => h.offsetParent) || els.content;
+  if (title === els.content) els.content.setAttribute("aria-label", "Selected work");   // mobile Home has no visible page title
+  title.setAttribute("tabindex", "-1");
+  title.focus({preventScroll:true});
+}
+
+function render(route){
+  const firstRender = !current;
+  if (current && current.page === "home") homeScroll = scrollY;    // leaving Home: remember the spot
+  leavingSlug = current && current.page === "work" ? current.key.split(":")[1] : null;
+  const v = route.view();
+  els.sidebar.innerHTML = v.sidebar;
+  els.content.innerHTML = v.main;
+  if (els.bar.innerHTML !== v.bar) els.bar.innerHTML = v.bar;
+  els.bottom.hidden = !v.bottom;
+  els.bottom.innerHTML = v.bottom || "";
+  document.body.classList.toggle("has-bottom-bar", !!v.bottom);
+  document.body.dataset.page = route.page;
+  els.ipInner.innerHTML = `<div class="ip-info">${identity("display-xl")}${aboutGroup("about-text")}${contact()}</div>${btnResume()}`;
+  document.title = route.page === "home" ? `${PERSON.name} · ${PERSON.title}` : `${route.page === "about" ? "About" : v.sidebar.match(/<h1[^>]*>(.*?)<\/h1>/)[1]} · ${PERSON.name}`;
+  current = route;
+  fitAboutBody();
+  if (!firstRender) focusTitle();
+}
+
+/* About: the body copy ends where the quote's longest line ends.
+   CSS sizes the column to the photo + quote row; when the quote wraps (narrow desktops)
+   its box is wider than its text, so measure the text itself. */
+function fitAboutBody(){
+  const body = document.querySelector(".about-body"), lines = document.querySelectorAll(".about-hero .q-line");
+  if (!body) return;
+  const quote = document.querySelector(".about-hero .quote");
+  body.style.width = ""; if (quote) quote.style.width = "";
+  if (!lines.length || !lines[0].offsetParent) return;      // hero hidden (mobile)
+  const r = document.createRange(); let right = 0;
+  lines.forEach(l => { r.selectNodeContents(l); for (const b of r.getClientRects()) right = Math.max(right, b.right); });
+  // shrink the quote box to its text so the centered column is centered on what you see
+  quote.style.width = Math.ceil(right - quote.getBoundingClientRect().left) + "px";
+  body.style.width = Math.round(document.querySelector(".about-hero").getBoundingClientRect().width) + "px";
+}
+addEventListener("resize", fitAboutBody);
+document.fonts && document.fonts.ready.then(fitAboutBody);
+
+/* Mobile · Home -> Case study: the tapped cover becomes the case study hero.
+   1. the rest of the feed fades out while the cover stays
+   2. a floating copy of the cover glides and resizes into the hero's spot
+   3. once the hero is in place, the rest of the page cascades in */
+let morphSource = null;
+document.addEventListener("click", e => {
+  const card = e.target.closest(".card");
+  morphSource = card && isMobile() ? card.querySelector(".ph") : null;
+});
+const M = { fade:160, morph:480, land:140, step:70, rise:340 };
+
+async function morphToCase(route){
+  busy = true;
+  const src = morphSource; morphSource = null;
+  const from = src.getBoundingClientRect();
+  const ghost = src.cloneNode(true);
+  Object.assign(ghost.style, { position:"fixed", margin:"0", zIndex:"15", left:from.left+"px", top:from.top+"px",
+    width:from.width+"px", height:from.height+"px", aspectRatio:"auto", borderRadius:getComputedStyle(src).borderRadius, pointerEvents:"none" });
+  document.body.appendChild(ghost);
+  src.style.visibility = "hidden";
+
+  // 1 · everything but the cover fades out
+  await els.content.animate([{opacity:1},{opacity:0}], {duration:M.fade, easing:"cubic-bezier(.4,0,1,1)", fill:"forwards"}).finished;
+
+  // swap to the case study with everything except the hero held back
+  render(route); placeScroll(route);
+  els.content.getAnimations().forEach(a => a.cancel());
+  const hero = els.content.querySelector(".m-hero .ph");
+  const items = [...els.content.querySelectorAll(".m-head > *, .case-media > *, .case-media .two-up > *")]
+    .filter(el => el.offsetParent && !el.classList.contains("two-up"));
+  if (!els.bottom.hidden) items.push(els.bottom);
+  items.forEach(el => { el.style.transition = "none"; el.style.opacity = "0"; });   // no CSS fade on the way to hidden
+  hero.style.visibility = "hidden";
+
+  // 2 · the cover glides into the hero
+  const to = hero.getBoundingClientRect();
+  await ghost.animate([
+    { left:from.left+"px", top:from.top+"px", width:from.width+"px", height:from.height+"px" },
+    { left:to.left+"px",   top:to.top+"px",   width:to.width+"px",   height:to.height+"px" }
+  ], {duration:M.morph, easing:"cubic-bezier(.65,0,.35,1)", fill:"forwards"}).finished;
+  hero.style.visibility = "";
+  ghost.animate([{opacity:1},{opacity:0}], {duration:M.land, easing:"ease-out", fill:"forwards"}).finished.then(() => ghost.remove());
+
+  // 3 · the rest cascades in, top to bottom
+  const anims = items.map((el, i) => {
+    el.style.opacity = "";
+    return el.animate([{opacity:0, transform:"translateY(16px)"},{opacity:1, transform:"none"}],
+      {duration:M.rise, delay:Math.min(i, 6) * M.step, easing:"cubic-bezier(0,0,.2,1)", fill:"backwards"}).finished;
+  });
+  await Promise.all(anims);
+  items.forEach(el => el.style.transition = "");
+  busy = false;
+  if (pending){ const r = pending; pending = null; navigate(r); }
+}
+
+/* Mobile · Read More (Info open) -> About: the curtain closes exactly as it opened, in reverse,
+   and the About page rides up from the bottom glued to the underside of the rising bar. */
+async function curtainToPage(route){
+  busy = true;
+  const barH = $("mbar").offsetHeight, travel = innerHeight - barH;
+  const dur = parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--t-curtain")) || 550;
+  render(route); placeScroll(route);
+  const bar = els.bottom; bar.style.transition = "none"; bar.style.opacity = "0";
+  closeInfo();                                                      // same timing and easing as opening, played backwards
+  focusTitle();                                                     // the page behind was inert until now
+  await els.content.animate([{transform:`translateY(${travel}px)`},{transform:"none"}],
+    {duration:dur, easing:"cubic-bezier(.65,0,.35,1)"}).finished;
+  bar.style.opacity = "";
+  if (!bar.hidden) await bar.animate([{opacity:0},{opacity:1}], {duration:200, easing:"ease-out"}).finished;
+  bar.style.transition = "";
+  busy = false;
+  if (pending){ const r = pending; pending = null; navigate(r); }
+}
+
+/* Mobile · Case study -> Home (going back): the open played in reverse.
+   1. the page cascades out, bottom to top, while the hero stays
+   2. the hero glides and resizes back into its project's cover in the feed
+   3. the rest of the feed fades back in around it */
+async function morphToHome(route){
+  busy = true;
+  const slug = current.key.split(":")[1];
+  const hero = els.content.querySelector(".m-hero .ph");
+  const from = hero.getBoundingClientRect();
+  const ghost = hero.cloneNode(true);
+  Object.assign(ghost.style, { position:"fixed", margin:"0", zIndex:"15", left:from.left+"px", top:from.top+"px",
+    width:from.width+"px", height:from.height+"px", aspectRatio:"auto", borderRadius:getComputedStyle(hero).borderRadius, pointerEvents:"none" });
+  document.body.appendChild(ghost);
+  hero.style.visibility = "hidden";
+
+  // 1 · cascade out (only what's on screen animates; the rest just goes)
+  const inView = el => { const r = el.getBoundingClientRect(); return r.bottom > 0 && r.top < innerHeight; };
+  const items = [...els.content.querySelectorAll(".m-head > *, .case-media > *, .case-media .two-up > *")]
+    .filter(el => el.offsetParent && !el.classList.contains("two-up"));
+  if (!els.bottom.hidden) items.push(els.bottom);
+  const shown = items.filter(inView).reverse();
+  items.filter(el => !shown.includes(el)).forEach(el => el.style.opacity = "0");
+  await Promise.all(shown.map((el, i) => el.animate([{opacity:1, transform:"none"},{opacity:0, transform:"translateY(16px)"}],
+    {duration:200, delay:Math.min(i, 5) * 45, easing:"cubic-bezier(.4,0,1,1)", fill:"forwards"}).finished));
+
+  // swap to Home at the spot you left it, everything held back except where the cover goes
+  render(route); placeScroll(route);
+  items.forEach(el => { el.getAnimations().forEach(a => a.cancel()); el.style.opacity = ""; });
+  const card = els.content.querySelector(`.card[href="#/work/${slug}"]`);
+  const cover = card && card.querySelector(".ph");
+  els.content.style.transition = "none"; els.content.style.opacity = "0";   // no CSS fade on the way to hidden
+  const to = cover && cover.getBoundingClientRect();
+  const landed = to && to.bottom > 0 && to.top < innerHeight;
+
+  // 2 · hero back into the cover (or, if that card is off screen, just let go of it)
+  if (landed){
+    cover.style.visibility = "hidden";
+    await ghost.animate([
+      { left:from.left+"px", top:from.top+"px", width:from.width+"px", height:from.height+"px" },
+      { left:to.left+"px",   top:to.top+"px",   width:to.width+"px",   height:to.height+"px" }
+    ], {duration:M.morph, easing:"cubic-bezier(.65,0,.35,1)", fill:"forwards"}).finished;
+    cover.style.visibility = "";
+  }
+  // 3 · the feed fades back in around the cover; the floating copy sits on top until the feed is
+  //     fully back, then hands over to the real cover underneath
+  els.content.style.opacity = "";
+  if (!landed) ghost.animate([{opacity:1},{opacity:0}], {duration:200, easing:"ease-out", fill:"forwards"});
+  await els.content.animate([{opacity:0},{opacity:1}], {duration:220, easing:"cubic-bezier(0,0,.2,1)"}).finished;
+  await ghost.animate([{opacity:getComputedStyle(ghost).opacity},{opacity:0}], {duration:M.land, easing:"ease-out", fill:"forwards"}).finished;
+  ghost.remove();
+  els.content.style.transition = "";
+  busy = false;
+  if (pending){ const r = pending; pending = null; navigate(r); }
+}
+
+async function navigate(route){
+  if (busy){ pending = route; return; }          // remember the latest destination
+  if (current && route.key === current.key){ closeInfo(); return; }
+  if (isMobile() && document.body.classList.contains("info-open") && !reduced()) return curtainToPage(route);
+  if (isMobile() && current && current.page === "work" && route.page === "home" && !freshHome && !reduced()) return morphToHome(route);
+  closeInfo(true);
+  if (morphSource && isMobile() && current && current.page === "home" && route.page === "work" && !reduced()) return morphToCase(route);
+  morphSource = null;
+  const caseToCase = current && current.page === "work" && route.page === "work";
+  const targets = caseToCase ? [els.sidebar, els.content] : [els.sidebar, els.content, els.bottom];   // bottom nav stays between case studies
+  const next = current && current.page === "work" && route.page === "work" && isMobile();
+  if (!current || reduced()){ render(route); placeScroll(route); return; }
+  busy = true;
+  const shared = ["home","about"];
+  els.sidebar.classList.toggle("keep-shared", shared.includes(current.page) && shared.includes(route.page));
+  els.sidebar.classList.toggle("keep-nav", caseToCase);
+  els.content.classList.toggle("dir-next", next);
+  els.bottom.classList.toggle("mbar-swap", !caseToCase);
+  // Phase 1 · out (250ms ease-in)
+  targets.forEach(t => t.classList.add("is-leaving"));
+  await wait(250);
+  // Swap content while invisible
+  render(route); placeScroll(route);
+  targets.forEach(t => { t.classList.remove("is-leaving"); t.classList.add("is-entering"); });
+  els.content.classList.remove("dir-next");
+  void document.body.offsetWidth;
+  // Phase 2 · in (250ms ease-out)
+  targets.forEach(t => t.classList.remove("is-entering"));
+  await wait(250);
+  els.sidebar.classList.remove("keep-shared", "keep-nav");
+  busy = false;
+  if (pending){ const r = pending; pending = null; navigate(r); }
+}
+
+/* Mobile info panel */
+function openInfo(){
+  document.body.classList.add("info-open"); els.panel.setAttribute("aria-hidden","false"); const t=$("info-toggle"); t?.setAttribute("aria-expanded","true"); t?.setAttribute("aria-label","Hide info");
+  // only the panel and its toggle can be reached while it's open
+  els.panel.inert = false; els.content.inert = true; els.bottom.inert = true;
+  requestAnimationFrame(() => els.ipInner.focus({preventScroll:true}));
+}
+function closeInfo(instant){
+  if (!document.body.classList.contains("info-open")) return;
+  if (instant){ els.panel.style.transition = "none"; els.ipInner.style.transition = "none"; }
+  document.body.classList.remove("info-open"); els.panel.setAttribute("aria-hidden","true"); const t=$("info-toggle"); t?.setAttribute("aria-expanded","false"); t?.setAttribute("aria-label","Show info");
+  const hadFocus = els.panel.contains(document.activeElement);
+  els.panel.inert = true; els.content.inert = false; els.bottom.inert = false;
+  if (hadFocus) t?.focus({preventScroll:true});          // don't drop focus onto the page when the panel goes away
+  if (instant) requestAnimationFrame(() => { els.panel.style.transition = ""; els.ipInner.style.transition = ""; });
+}
+
+document.addEventListener("click", e => {
+  const toggle = e.target.closest("#info-toggle");
+  if (toggle){ document.body.classList.contains("info-open") ? closeInfo() : openInfo(); return; }
+  const row = e.target.closest(".acc-row");
+  if (row){ const acc = row.parentElement; const open = acc.classList.toggle("open"); row.setAttribute("aria-expanded", String(open)); }
+});
+addEventListener("hashchange", () => navigate(routes(location.hash)));
+addEventListener("keydown", e => {
+  const open = document.body.classList.contains("info-open");
+  if (!open) return;
+  if (e.key === "Escape"){ closeInfo(); $("info-toggle")?.focus({preventScroll:true}); return; }
+  // Tab cycles between the toggle and the panel's links/button, never out to the page behind
+  if (e.key === "Tab"){
+    const items = [$("info-toggle"), ...els.ipInner.querySelectorAll("a[href], button")].filter(Boolean);
+    const i = items.indexOf(document.activeElement);
+    const next = i === -1 ? (e.shiftKey ? 0 : 1)                // from the panel itself: first link forward, toggle back
+      : e.shiftKey ? (i === 0 ? items.length - 1 : i - 1) : (i === items.length - 1 ? 0 : i + 1);
+    e.preventDefault(); items[next].focus();
+  }
+});
+render(routes(location.hash));
+</script>
+<style>.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}</style>
+</body>
+</html>
