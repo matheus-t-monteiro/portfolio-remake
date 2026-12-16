@@ -277,6 +277,11 @@ ul{list-style:none;margin:0;padding:0}
 .meta-row,.meta-row dd{font:400 var(--fs-body-meta)/var(--lh-body-meta) var(--font-body)}
 .meta-row dt{font:600 var(--fs-label-key)/var(--lh-label-key) var(--font-body)}
 .case-media{display:flex;flex-direction:column;gap:var(--media-gap);padding:var(--page-pad)}
+/* Case study copy between images (feedback: explain the decisions and trade-offs). Split like an editorial spread: heading left, text right */
+.beat{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.5fr);gap:24px 48px;align-items:start;padding-top:calc(var(--media-gap) * 1.5);padding-bottom:calc(var(--media-gap) * .5)}
+.beat-h{text-wrap:balance}
+.beat-body{display:flex;flex-direction:column;gap:20px}
+.beat-body p{max-width:60ch;text-wrap:pretty}
 .two-up{display:grid;grid-template-columns:1fr 1fr;gap:var(--page-pad)}
 
 /* About */
@@ -421,6 +426,7 @@ ul{list-style:none;margin:0;padding:0}
 
   /* Case study + About: hero first, brief in an accordion */
   .case-media{padding:24px 20px 40px;gap:24px}
+  .beat{display:flex;flex-direction:column;gap:12px;padding-top:16px;padding-bottom:0}
   .m-hero .ph,.m-hero .photo{border-radius:0;aspect-ratio:var(--hero-ratio,390/292);height:auto}
   .m-head{padding:24px 20px 0;display:flex;flex-direction:column;gap:24px}
   .m-head > .display-l{margin-bottom:-12px}
@@ -509,6 +515,23 @@ const PROJECTS = [
     question:"",
     problem:"AI tutors sound just as confident when they’re wrong. Learners still building their English can’t tell a good correction from a bad one. How can you trust it is correcting you properly?",
     solution:"Cue is a web platform for practicing workplace English, designed around visible signs of trust. I made three key decisions. Learners choose whether the coach interrupts with notes or waits until the end. Every correction cites the platform lesson behind it in a “Why this?” tooltip. And when the AI isn’t sure, it says so and defers to a human tutor.",
+    beats:{
+      1:{ h:"AI corrections can be confidently wrong, and learners can’t tell", p:[
+          "Before design, I taught Business English for years, and learners took my corrections on trust. When I started drafting Cue’s coach notes with AI, three of them looked right but contradicted the course’s own lessons: the present perfect, “will” vs. “going to”, and “by” vs. “until”.",
+          "I only caught them because I knew the lessons. A learner wouldn’t. That became the question for the whole project: how do you make a correction something a learner can check?" ] },
+      2:{ h:"I cut the call setup from several steps to one screen", p:[
+          "Practice only helps if it feels like the meetings learners actually have, so every call starts from a workplace scenario: who you’re talking to, their tone, and what you want out of it.",
+          "My first setup spread those choices over several steps and felt like filling in a form before the real thing. I redesigned it into one screen of dropdowns, with a mic test at the end." ] },
+      4:{ h:"The coach only corrects what a lesson backs up, and learners choose when it speaks", p:[
+          "The biggest decision was limiting the coach to the course’s lessons. Every note names the lesson it comes from, and “Why this?” shows the rule and how the coach applied it to your line.",
+          "I also had to decide when the coach speaks. Pausing the call fixes a mistake while it’s fresh, but too many pauses wear down confidence, so learners choose: notes during the call, or all of them at the end." ] },
+      6:{ h:"When the lessons can’t settle it, the coach says it isn’t sure", p:[
+          "Partway through, I hit a line the lessons couldn’t settle. “I’ll share it tomorrow” is right if you just decided, and wrong if it was already planned. Any correction there would be a guess.",
+          "So I added a third kind of note. It shows both readings, doesn’t call the line a mistake, and lets the learner send it to a human tutor." ] },
+      8:{ h:"A coach you can check, at the cost of some coverage and speed", p:[
+          "The result is a coach you can check. Every correction shows its source, and it admits doubt instead of hiding it.",
+          "That has costs. The coach only corrects what the lessons cover, so it will miss some mistakes. Tutor answers aren’t instant. And pausing still breaks the flow of a call. If I took this further, I’d test whether learners actually open “Why this?”, because the whole idea depends on it." ] }
+    },
     mobileWide:true,
     cover:{ src:CUE+"01-cover.jpg", srcMobile:CUE+"01-cover-mobile.jpg", label:"Cue · Practice call", alt:"A MacBook showing Cue mid-call: the coach note “Finish takes by, not until” beside the transcript, on a lilac and mint gradient" },
     hero:{ src:CUE+"01-cover-mobile.jpg", label:"Cue · Practice call", alt:"A MacBook showing Cue mid-call: the coach note “Finish takes by, not until” beside the transcript, on a lilac and mint gradient" },
@@ -552,6 +575,19 @@ const PROJECTS = [
     question:"",
     problem:"Receipts pile up in a shoebox all year, and owners only find out how the business is doing at tax time. How does a business owner with no accountant and no spare time keep track of it all?",
     solution:"Tula is a budgeting app for small business owners, and I designed its receipt scanning flow. Users scan a whole stack at once, fix only the receipts Tula couldn’t read, and confirm the rest in one tap. Plain prompts like “Who was this from?” replace error labels like “Unknown vendor”.",
+    beats:{
+      1:{ h:"Get receipts out of the shoebox with as little effort as possible", p:[
+          "Most finance apps feel built for people who already enjoy bookkeeping. Tula’s users keep receipts in a shoebox and only face them at tax time, so the job was to get them out of the box with as little effort as possible.",
+          "I started with a storyboard of the whole flow, from the shoebox to a finished quarter. The first decision was in capture: scan the whole stack in one go, with no questions between photos. Bad scans get caught later, in review." ] },
+      2:{ h:"A calm wait while Tula sorts the receipts", p:[
+          "While Tula reads the stack, soft rings pulse at the pace of a slow breath, then Home shows the receipts being sorted. I wanted the wait to feel calm, with something to watch while Tula does the work." ] },
+      3:{ h:"I swapped a swipe carousel for a list, and error labels for questions", p:[
+          "My first review screen was a swipe carousel, one receipt per card. It looked good, but 27 receipts meant 27 swipes, even when almost all of them were read correctly.",
+          "I replaced it with a list that puts the receipts needing attention first. The copy changed too. Instead of an error label like “Unknown vendor”, Tula asks “Who was this from?”, which tells the owner exactly what to fill in." ] },
+      5:{ h:"Less work for the owner, at the risk of less checking", p:[
+          "The finished flow asks the owner for as little as possible: scan the stack, answer a couple of questions, and confirm the rest in one tap.",
+          "That one tap is also the biggest trade-off. Less checking means a misread receipt could slip through, so any receipt can still be opened, and confirming one at a time is still there. The breathing loader costs more to build than a progress bar and doesn’t say how long is left. Next, I’d test how much owners trust that one tap." ] }
+    },
     cover:{ src:TULA+"01-cover.jpg", label:"01 · Balance in Progress", alt:"Tula’s Balance in Progress screen, with soft rings behind the title, on an iPhone lying flat on an oak desk between a laptop, a coffee mug and a plant" },
     hero:{ src:TULA+"01-hero-mobile.jpg", label:"01 · Balance in Progress", alt:"Tula’s Balance in Progress screen, with soft rings behind the title, on an iPhone lying flat on an oak desk between a laptop, a coffee mug and a plant" },
     media:[
@@ -614,6 +650,8 @@ const GENERIC_MEDIA = [
   { label:"Image · detail or edge case", ratio:"992/620", caption:"Short explainer." }
 ];
 const fig = m => `<figure class="media${m.desktopOnly ? " desktop-only" : ""}">${asset(m)}<figcaption class="caption">${m.caption}</figcaption></figure>`;
+/* Copy between images tells the story (problem, decisions and iterations, solution and trade-offs): heading left, paragraphs right */
+const beat = b => `<section class="beat"><h2 class="display-s beat-h">${b.h}</h2><div class="beat-body">${b.p.map(t => `<p class="body-l">${t}</p>`).join("")}</div></section>`;
 const linkFwd  = (href, label, cls="") => `<a class="link link--fwd ${cls}" href="${href}"><span class="link-label">${label}</span><span class="link-arrow">${icon("right")}</span></a>`;
 const linkBack = (href, label) => `<a class="link link--nav link--back" href="${href}"><span class="link-arrow">${icon("left")}</span><span class="link-label">${label}</span></a>`;
 const fakeLink = label => `<span class="link link--fwd"><span class="link-label">${label}</span><span class="link-arrow">${icon("right")}</span></span>`;
@@ -660,7 +698,7 @@ function home(){
 }
 function caseStudy(slug){
   const i = Math.max(0, PROJECTS.findIndex(p => p.slug === slug)), p = PROJECTS[i], next = PROJECTS[(i + 1) % PROJECTS.length];
-  const media = (p.media || GENERIC_MEDIA).map(m => m.pair ? `<div class="two-up">${m.pair.map(fig).join("")}</div>` : fig(m)).join("");
+  const media = (p.media || GENERIC_MEDIA).map((m, k) => `${p.beats && p.beats[k] ? beat(p.beats[k]) : ""}${m.pair ? `<div class="two-up">${m.pair.map(fig).join("")}</div>` : fig(m)}`).join("");
   const heroMedia = p.media ? (p.hero || p.media[0]) : null;
   return {
     sidebar: `<div class="sb-top"><div class="sb-info"><h1 class="display-l">${p.title}</h1>${metaList(p)}${brief(p)}</div></div>
