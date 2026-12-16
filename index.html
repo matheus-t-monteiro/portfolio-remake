@@ -41,6 +41,10 @@
   --ease-gentle:cubic-bezier(.33,1,.68,1);
   --t-page:250ms;
   --drift:36px;
+  /* Page change motion (tunable). Out is quick, in is longer and eased, so pages travel instead of blinking */
+  --t-out:140ms; --t-in:400ms; --t-lag:0ms;
+  --ease-enter:cubic-bezier(.16,1,.3,1);
+  --dx-out:0px; --dy-out:0px; --dx-in:0px; --dy-in:10px; --s-in:1;   /* soft fade: quick out, gentle in with a 10px lift */
   --t-curtain:550ms;
   --ease-curtain:cubic-bezier(.65,0,.35,1);
 
@@ -116,6 +120,9 @@
    ========================================================= */
 *,*::before,*::after{box-sizing:border-box}
 html{-webkit-text-size-adjust:100%;scrollbar-gutter:stable} /* reserve the scrollbar's space so fixed bars never shift when scrolling locks */
+/* No sideways scrolling: page transitions slide content 36px, which used to widen the page for a moment and let trackpads drift and bounce on x */
+html{overscroll-behavior-x:none}
+.layout{overflow-x:clip} /* clip, not hidden: no scroll box, so the sticky sidebar keeps working */
 body{margin:0;background:var(--color-background);color:var(--color-text);font:400 15px/24px var(--font-body);-webkit-font-smoothing:antialiased}
 a{color:inherit;text-decoration:none}
 button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
@@ -130,15 +137,30 @@ ul{list-style:none;margin:0;padding:0}
 /* =========================================================
    LAYOUT · 25 / 75
    ========================================================= */
-.layout{display:grid;grid-template-columns:var(--sidebar-w) var(--content-w);min-height:100dvh}
+.layout{display:grid;grid-template-columns:var(--sidebar-w) minmax(0,1fr);min-height:100dvh} /* content takes what's left, so a visible scrollbar can't push the page wider than the window */
 .sidebar{
-  position:sticky;top:0;height:100vh;height:100dvh;overflow-y:auto;
+  position:sticky;top:0;height:100vh;height:100dvh;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;
   background:var(--color-surface);border-right:1px solid var(--color-border);
+}
+/* while pages swap, the sliding sidebar content can stick out for a moment: keep its scrollbar from flashing */
+.sidebar.is-swapping{scrollbar-width:none}
+.sidebar.is-swapping::-webkit-scrollbar{display:none}
+/* Floating sidebar (desktop): a rounded card inset from the window by the same gap the content uses */
+@media (min-width:768px) and (min-height:501px){
+  .layout{align-items:start}
+  .sidebar{
+    top:var(--page-pad);
+    margin:var(--page-pad) 0 var(--page-pad) var(--page-pad);
+    height:calc(100vh - var(--page-pad) * 2);height:calc(100dvh - var(--page-pad) * 2);
+    border:1px solid var(--color-border);border-radius:12px;
+    box-shadow:0 1px 2px rgb(0 0 0 / .04), 0 8px 24px rgb(0 0 0 / .04);
+  }
 }
 .sidebar-inner{display:flex;flex-direction:column;justify-content:space-between;gap:24px;min-height:100%;padding:var(--sidebar-pad-top) var(--sidebar-pad-x) 40px}
 .sb-top{display:flex;flex-direction:column;justify-content:space-between;gap:32px;flex:1}
 .sb-info{display:flex;flex-direction:column;gap:28px}
 .sb-group{display:flex;flex-direction:column;gap:10px}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 .sb-group .items{display:flex;flex-direction:column;gap:6px}
 .identity{display:flex;flex-direction:column;gap:6px}
 /* About sidebar: bulleted lists, sections 20px apart, label 8px above its list */
@@ -213,6 +235,10 @@ ul{list-style:none;margin:0;padding:0}
 .ph .icon{width:40px;height:40px}
 .ph--media{position:relative;overflow:hidden}
 .ph--media img,.ph--media>video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
+/* pictures fade in once loaded instead of snapping in over the grey box */
+.ph--media img,.ph--media>video{opacity:0;transition:opacity .45s var(--ease-gentle)}
+.ph--media img.is-loaded,.ph--media>video.is-loaded{opacity:1}
+@media (prefers-reduced-motion: reduce){.ph--media img,.ph--media>video{transition:none}}
 .ph--media>.ph-label{display:none;flex-direction:column;align-items:center;gap:10px}
 .ph--media.missing>img,.ph--media.missing>video{display:none}
 .ph--media.missing>.ph-label{display:flex}
@@ -241,6 +267,7 @@ ul{list-style:none;margin:0;padding:0}
 .card .ph{aspect-ratio:auto;height:max(420px,calc(100dvh - var(--page-pad) * 2 - 52px - 16px))}
 .card-caption{display:flex;justify-content:space-between;align-items:center;gap:24px}
 .card-titles{display:flex;flex-direction:column;gap:4px}
+.card-titles h2{text-wrap:balance} /* even line breaks when a title wraps on mobile */
 
 /* Case study */
 .meta{display:flex;flex-direction:column;gap:10px}
@@ -253,7 +280,7 @@ ul{list-style:none;margin:0;padding:0}
 .two-up{display:grid;grid-template-columns:1fr 1fr;gap:var(--page-pad)}
 
 /* About */
-.about-main{height:100dvh;overflow:auto;padding:var(--sidebar-pad-top) var(--about-pad-x) 48px;display:grid;grid-template-columns:fit-content(100%);justify-content:center;align-content:start;gap:var(--about-gap)}
+.about-main{height:100dvh;overflow:hidden auto;overscroll-behavior-x:none;padding:var(--sidebar-pad-top) var(--about-pad-x) 48px;display:grid;grid-template-columns:fit-content(100%);justify-content:center;align-content:start;gap:var(--about-gap)}
 .about-hero{display:flex;align-items:flex-end;gap:var(--about-gap)}
 .about-hero .ph,.about-hero .photo{width:var(--photo-w);height:var(--photo-h);aspect-ratio:auto;flex:none}
 /* Real photos: fill their box, crop from the center, keep the face in frame */
@@ -270,25 +297,26 @@ ul{list-style:none;margin:0;padding:0}
    PAGE TRANSITIONS (two phases: out 250ms ease-in, in 250ms ease-out)
    Sidebar panel never moves; only its contents and the main area do.
    ========================================================= */
-.swap{transition:transform var(--t-page) var(--ease-out),opacity var(--t-page) var(--ease-out)}
-.swap.is-leaving{transition-timing-function:var(--ease-in);opacity:0}
-.sidebar-inner.is-leaving{transform:translateX(calc(var(--drift) * -1))}
-.content.is-leaving{transform:translateX(var(--drift))}
-.content.is-leaving.dir-next{transform:translateX(calc(var(--drift) * -1))}
+.swap{transition:transform var(--t-in) var(--ease-enter),opacity var(--t-in) var(--ease-enter)}
+.content.swap{transition-delay:var(--t-lag)}   /* content follows the sidebar by a beat */
+.swap.is-leaving{transition-duration:var(--t-out);transition-delay:0s;transition-timing-function:var(--ease-in);opacity:0}
+.sidebar-inner.is-leaving{transform:translate(calc(var(--dx-out) * -1), var(--dy-out))}
+.content.is-leaving{transform:translate(var(--dx-out), var(--dy-out))}
+.content.is-leaving.dir-next{transform:translate(calc(var(--dx-out) * -1), var(--dy-out))}
 .swap.is-entering{transition:none;opacity:0}
-.sidebar-inner.is-entering{transform:translateX(calc(var(--drift) * -1))}
-.content.is-entering{transform:translateX(var(--drift))}
+.sidebar-inner.is-entering{transform:translate(calc(var(--dx-in) * -1), var(--dy-in))}
+.content.is-entering{transform:translate(var(--dx-in), var(--dy-in)) scale(var(--s-in));transform-origin:50% 0}
 /* Home <-> About: name/role and the resume button sit in the same place on both pages,
    so they stay put; only the sidebar content between and below them moves. */
 .sidebar-inner.keep-shared.is-leaving,.sidebar-inner.keep-shared.is-entering{opacity:1;transform:none}
-.keep-shared .sb-info>:not(.identity),.keep-shared .sb-bottom{transition:transform var(--t-page) var(--ease-out),opacity var(--t-page) var(--ease-out)}
-.keep-shared.is-leaving .sb-info>:not(.identity),.keep-shared.is-leaving .sb-bottom{transition-timing-function:var(--ease-in);opacity:0;transform:translateX(calc(var(--drift) * -1))}
-.keep-shared.is-entering .sb-info>:not(.identity),.keep-shared.is-entering .sb-bottom{transition:none;opacity:0;transform:translateX(calc(var(--drift) * -1))}
+.keep-shared .sb-info>:not(.identity),.keep-shared .sb-bottom{transition:transform var(--t-in) var(--ease-enter),opacity var(--t-in) var(--ease-enter)}
+.keep-shared.is-leaving .sb-info>:not(.identity),.keep-shared.is-leaving .sb-bottom{transition-duration:var(--t-out);transition-timing-function:var(--ease-in);opacity:0;transform:translate(calc(var(--dx-out) * -1), var(--dy-out))}
+.keep-shared.is-entering .sb-info>:not(.identity),.keep-shared.is-entering .sb-bottom{transition:none;opacity:0;transform:translate(calc(var(--dx-in) * -1), var(--dy-in))}
 /* Case study -> case study: the Back / Next project row stays put; only the content above it moves. */
 .sidebar-inner.keep-nav.is-leaving,.sidebar-inner.keep-nav.is-entering{opacity:1;transform:none}
-.keep-nav .sb-top{transition:transform var(--t-page) var(--ease-out),opacity var(--t-page) var(--ease-out)}
-.keep-nav.is-leaving .sb-top{transition-timing-function:var(--ease-in);opacity:0;transform:translateX(calc(var(--drift) * -1))}
-.keep-nav.is-entering .sb-top{transition:none;opacity:0;transform:translateX(calc(var(--drift) * -1))}
+.keep-nav .sb-top{transition:transform var(--t-in) var(--ease-enter),opacity var(--t-in) var(--ease-enter)}
+.keep-nav.is-leaving .sb-top{transition-duration:var(--t-out);transition-timing-function:var(--ease-in);opacity:0;transform:translate(calc(var(--dx-out) * -1), var(--dy-out))}
+.keep-nav.is-entering .sb-top{transition:none;opacity:0;transform:translate(calc(var(--dx-in) * -1), var(--dy-in))}
 .mbar-swap{transition:opacity var(--t-page) var(--ease-out)}
 .mbar-swap.is-leaving,.mbar-swap.is-entering{opacity:0}
 .mbar-swap.is-entering{transition:none}
@@ -475,11 +503,11 @@ const TULA = "assets/tula/";
 const CUE = "assets/cue/";
 const PROJECTS = [
   { slug:"cue", title:"Cue · AI Language Coach",
-    card:"Learning with AI you can trust",
+    card:"An AI English coach that shows its sources",
     meta:"Cue · Web app · EdTech", short:"Cue · Web app · EdTech",
     role:"Product Designer", type:"Concept", tools:"Figma / Adobe CC / Claude",
-    question:"How can you trust an AI tutor is correcting you properly?",
-    problem:"AI tutors sound just as confident when they’re wrong. A learner still building their English can’t tell a good correction from a bad one, so a single wrong note can teach the wrong rule, with nothing to check it against.",
+    question:"",
+    problem:"AI tutors sound just as confident when they’re wrong. Learners still building their English can’t tell a good correction from a bad one. How can you trust it is correcting you properly?",
     solution:"Cue is a web platform for practicing workplace English, designed around visible signs of trust. I made three key decisions. Learners choose whether the coach interrupts with notes or waits until the end. Every correction cites the platform lesson behind it in a “Why this?” tooltip. And when the AI isn’t sure, it says so and defers to a human tutor.",
     mobileWide:true,
     cover:{ src:CUE+"01-cover.jpg", srcMobile:CUE+"01-cover-mobile.jpg", label:"Cue · Practice call", alt:"A MacBook showing Cue mid-call: the coach note “Finish takes by, not until” beside the transcript, on a lilac and mint gradient" },
@@ -518,23 +546,23 @@ const PROJECTS = [
         caption:"The call ends with everything you said, what you fixed and what’s waiting for your tutor · VIDEO" }
     ] },
   { slug:"tula", title:"Tula · Batch Receipt Upload",
-    card:"Turning a shoebox of receipts into a clear picture",
+    card:"A receipt scanning flow that keeps small businesses tax-ready",
     meta:"Tula · iOS app · FinTech", short:"Tula · iOS app · FinTech",
     role:"Product Designer", type:"Concept", tools:"Figma / Adobe CC / Claude",
-    question:"How does someone with no accountant and no spare time keep track of their business?",
-    problem:"Jon sells homemade chocolate at a farmers market, on Etsy and to two coffee shops. His receipts sit in a shoebox, and he only finds out how the business is doing at tax time.",
-    solution:"Tula is a bookkeeping app that turns receipts into a clear picture of where the money goes. For Jon, I designed a batch upload flow that meets him in his mess. He scans the whole stack in one go, fixes only the receipts Tula couldn’t read, then confirms everything else in one tap. Calm, plain-language copy keeps the stress out of every step.",
+    question:"",
+    problem:"Receipts pile up in a shoebox all year, and owners only find out how the business is doing at tax time. How does a business owner with no accountant and no spare time keep track of it all?",
+    solution:"Tula is a budgeting app for small business owners, and I designed its receipt scanning flow. Users scan a whole stack at once, fix only the receipts Tula couldn’t read, and confirm the rest in one tap. Plain prompts like “Who was this from?” replace error labels like “Unknown vendor”.",
     cover:{ src:TULA+"01-cover.jpg", label:"01 · Balance in Progress", alt:"Tula’s Balance in Progress screen, with soft rings behind the title, on an iPhone lying flat on an oak desk between a laptop, a coffee mug and a plant" },
     hero:{ src:TULA+"01-hero-mobile.jpg", label:"01 · Balance in Progress", alt:"Tula’s Balance in Progress screen, with soft rings behind the title, on an iPhone lying flat on an oak desk between a laptop, a coffee mug and a plant" },
     media:[
       { src:TULA+"01-hero.jpg", label:"01 · Balance in Progress", ratio:"992/620", desktopOnly:true,
         alt:"Tula’s Balance in Progress screen, with soft rings behind the title, on an iPhone lying flat on an oak desk between a laptop, a coffee mug and a plant",
-        caption:"Tula sorts the receipts while Jon gets on with his day · IMAGE" },
+        caption:"Tula sorts the receipts while you get on with your day · IMAGE" },
       { pair:[
-        { src:TULA+"02-shoebox.jpg", label:"02 · Jon’s shoebox", ratio:"484/560", alt:"An open shoebox overflowing with crumpled paper receipts on a sage green plaster surface, its lid set beside it",
+        { src:TULA+"02-shoebox.jpg", label:"02 · The shoebox", ratio:"484/560", alt:"An open shoebox overflowing with crumpled paper receipts on a sage green plaster surface, its lid set beside it",
           caption:"A shoebox of receipts and no picture of the business · PHOTO" },
         { src:TULA+"03-capture-sage.mp4", poster:TULA+"03-capture-sage.jpg", label:"03 · Capture", ratio:"484/560",
-          alt:"From Home, Jon taps the camera and scans receipts one after another; each capture joins a row of thumbnails",
+          alt:"From Home, a tap on the camera scans receipts one after another; each capture joins a row of thumbnails",
           caption:"Tap the camera on Home and scan the stack in sequence, a soft flash confirms each one · VIDEO" } ] },
       { src:TULA+"04-analysis-sage.mp4", poster:TULA+"04-analysis-sage.jpg", label:"04 · Analysis", ratio:"992/620",
         alt:"A Balance in Progress screen with slowly breathing rings, then Home showing Tula analyzing 27 expenses as each receipt scans",
@@ -589,20 +617,25 @@ const fig = m => `<figure class="media${m.desktopOnly ? " desktop-only" : ""}">$
 const linkFwd  = (href, label, cls="") => `<a class="link link--fwd ${cls}" href="${href}"><span class="link-label">${label}</span><span class="link-arrow">${icon("right")}</span></a>`;
 const linkBack = (href, label) => `<a class="link link--nav link--back" href="${href}"><span class="link-arrow">${icon("left")}</span><span class="link-label">${label}</span></a>`;
 const fakeLink = label => `<span class="link link--fwd"><span class="link-label">${label}</span><span class="link-arrow">${icon("right")}</span></span>`;
-const btnResume = () => `<a class="btn" href="${PERSON.resume}" download><span>Download resume</span></a>`;
-const group = (title, inner) => `<div class="sb-group"><h2 class="eyebrow muted">${title}</h2>${inner}</div>`;
+/* Resume opens in a new tab instead of downloading (feedback: reviewers rarely want a download) */
+const resumeLink = () => `<a class="contact-link body-m" href="${PERSON.resume}" target="_blank" rel="noopener"><span class="link-label">Resume</span>${icon("upRight")}</a>`;
+/* hideTitle keeps the heading for screen readers but drops the visible eyebrow label */
+const group = (title, inner, hideTitle = false) => `<div class="sb-group"><h2 class="${hideTitle ? "vh" : "eyebrow muted"}">${title}</h2>${inner}</div>`;
 const list = items => `<ul class="items bullets">${items.map(i => `<li class="body-m">${i}</li>`).join("")}</ul>`;
 const identity = (size="display-l") => `<div class="identity"><h1 class="${size}">${PERSON.name}</h1><p class="body-sub muted">${PERSON.title}</p></div>`;
 const contact = () => group("Contact", `<div class="items">
   <a class="contact-link body-m" href="${PERSON.email}"><span class="link-label">Email</span>${icon("upRight")}</a>
   <a class="contact-link body-m" href="${PERSON.linkedin}" target="_blank" rel="noopener"><span class="link-label">LinkedIn</span>${icon("upRight")}</a>
-  <p class="status body-m"><span class="status-dot" aria-hidden="true"></span>${PERSON.availability}</p></div>`);
-const aboutGroup = (textCls="body-m") => group("About", `<p class="${textCls}">${PERSON.about.split("<br>").map(l => `<span class="bal">${l}</span>`).join("")}</p><div>${linkFwd("#/about","Read More","link--nav")}</div>`);
+  ${resumeLink()}
+  <p class="status body-m"><span class="status-dot" aria-hidden="true"></span>${PERSON.availability}</p></div>`, true);
+const aboutGroup = (textCls="body-m") => group("About", `<p class="${textCls}">${PERSON.about.split("<br>").map(l => `<span class="bal">${l}</span>`).join("")}</p><div>${linkFwd("#/about","Read More","link--nav")}</div>`, true);
 const metaList = p => `<dl class="meta">
   <div class="meta-row"><dt>Role</dt><dd>${p.role}</dd></div>
   <div class="meta-row"><dt>Type</dt><dd>${p.type}</dd></div>
   <div class="meta-row"><dt>Tools</dt><dd>${p.tools}</dd></div></dl>`;
-const brief = (p = {}) => `${group("The problem", `<p class="body-m brief-q">${p.question || QUESTION}</p><p class="body-m">${p.problem || PROBLEM}</p>`)}${group("The solution", `<p class="body-m">${p.solution || SOLUTION}</p>`)}`;
+/* Problem and solution keep their headings for screen readers only; a project can drop the lead question (question:"") and fold it into the problem */
+const brief = (p = {}) => { const q = p.question !== undefined ? p.question : QUESTION;
+  return `${group("The problem", `${q ? `<p class="body-m brief-q">${q}</p>` : ""}<p class="body-m">${p.problem || PROBLEM}</p>`, true)}${group("The solution", `<p class="body-m">${p.solution || SOLUTION}</p>`, true)}`; };
 const mobileBar = () => `<a class="display-s mbar-name" href="#/">${PERSON.name}</a>
           <button class="info-toggle" id="info-toggle" aria-expanded="false" aria-controls="info-panel" aria-label="Show info"><span class="pm" aria-hidden="true"><i></i><i class="v"></i></span></button>`;
 const accordion = (label, inner) => `<div class="acc"><button class="acc-row" aria-expanded="false"><span>${label}</span><span class="pm" aria-hidden="true"><i></i><i class="v"></i></span></button><div class="acc-panel"><div class="acc-inner"><div class="acc-content">${inner}</div></div></div><div class="acc-divider"></div></div>`;
@@ -612,7 +645,7 @@ const accordion = (label, inner) => `<div class="acc"><button class="acc-row" ar
    ========================================================= */
 function home(){
   return {
-    sidebar: `<div class="sb-top"><div class="sb-info">${identity()}${aboutGroup()}${contact()}</div>${btnResume()}</div>
+    sidebar: `<div class="sb-top"><div class="sb-info">${identity()}${aboutGroup()}${contact()}</div></div>
               <div class="sb-bottom"><p class="caption muted">© 2026 ${PERSON.name}</p></div>`,
     main: `<div class="feed">${PROJECTS.map(p => `
       <a class="card" href="#/work/${p.slug}">
@@ -645,7 +678,7 @@ function about(){
   const quote = `<figure class="quote"><blockquote class="display-m" style="margin:0">${q}</blockquote></figure>`;
   const bio = `<div class="about-body">${PERSON.bio.map(t => `<p class="body-l">${t}</p>`).join("")}</div>`;
   return {
-    sidebar: `<div class="sb-top"><div class="sb-info sb-info--about">${identity()}${sections}</div>${btnResume()}</div>
+    sidebar: `<div class="sb-top"><div class="sb-info sb-info--about">${identity()}${sections}<div class="items">${resumeLink()}</div></div></div>
               <div class="sb-bottom nav-row">${linkBack("#/","Back")}</div>`,
     main: `<div class="mobile-only m-hero" style="--hero-ratio:390/440">${photo("Portrait of Matheus Monteiro")}</div>
            <div class="mobile-only m-head"><div class="identity"><h1 class="display-l">${PERSON.name}</h1><p class="body-sub muted">${PERSON.title}</p></div>${accordion("Background", sections)}</div>
@@ -653,7 +686,7 @@ function about(){
              <div class="about-hero">${photo("Portrait of Matheus Monteiro")}${quote}</div>
              <div class="mobile-only">${quote.replace('class="display-l"','class="display-m"')}</div>
              ${bio}
-             <div class="mobile-only">${btnResume()}</div>
+             <div class="mobile-only items">${resumeLink()}</div>
            </div>`,
     bar: mobileBar(),
     bottom: linkBack("#/","Back")
@@ -741,11 +774,34 @@ function render(route){
   els.bottom.innerHTML = v.bottom || "";
   document.body.classList.toggle("has-bottom-bar", !!v.bottom);
   document.body.dataset.page = route.page;
-  els.ipInner.innerHTML = `<div class="ip-info">${identity("display-xl")}${aboutGroup("about-text")}${contact()}</div>${btnResume()}`;
+  els.ipInner.innerHTML = `<div class="ip-info">${identity("display-xl")}${aboutGroup("about-text")}${contact()}</div>`;
   document.title = route.page === "home" ? `${PERSON.name} · ${PERSON.title}` : `${route.page === "about" ? "About" : v.sidebar.match(/<h1[^>]*>(.*?)<\/h1>/)[1]} · ${PERSON.name}`;
   current = route;
   fitAboutBody();
+  watchMedia(els.content);
   if (!firstRender) focusTitle();
+}
+
+/* Mark each picture loaded (fades it in). Already-cached ones show at once, without a fade. */
+function watchMedia(root){
+  root.querySelectorAll('.ph--media img, .ph--media > video').forEach(el => {
+    const done = () => el.classList.add('is-loaded');
+    if (el.tagName === 'IMG'){
+      if (el.complete && el.naturalWidth){ el.style.transition = 'none'; done(); requestAnimationFrame(() => el.style.transition = ''); }
+      else { el.addEventListener('load', done, {once:true}); el.addEventListener('error', done, {once:true}); }
+    } else {
+      if (el.readyState >= 2) { done(); return; }
+      el.addEventListener('loadeddata', done, {once:true}); el.addEventListener('error', done, {once:true});
+      if (el.poster){ const im = new Image(); im.onload = done; im.src = el.poster; }   // the poster is enough to show
+    }
+  });
+}
+/* Before revealing a new page, give its first picture up to 300 ms to arrive, so the page lands with it in place */
+function firstMediaReady(root, ms = 300){
+  // the first picture that is actually on screen (mobile-only heroes are hidden on desktop)
+  const el = [...root.querySelectorAll('.ph--media img, .ph--media > video')].find(e => e.offsetParent !== null);
+  if (!el || el.classList.contains('is-loaded')) return Promise.resolve();
+  return Promise.race([new Promise(r => { const t = setInterval(() => { if (el.classList.contains('is-loaded')) { clearInterval(t); r(); } }, 16); }), wait(ms)]);
 }
 
 /* About: the body copy ends where the quote's longest line ends.
@@ -908,23 +964,27 @@ async function navigate(route){
   const next = current && current.page === "work" && route.page === "work" && isMobile();
   if (!current || reduced()){ render(route); placeScroll(route); return; }
   busy = true;
+  const sideBox = els.sidebar.parentElement; sideBox.classList.add("is-swapping");
   const shared = ["home","about"];
   els.sidebar.classList.toggle("keep-shared", shared.includes(current.page) && shared.includes(route.page));
   els.sidebar.classList.toggle("keep-nav", caseToCase);
   els.content.classList.toggle("dir-next", next);
   els.bottom.classList.toggle("mbar-swap", !caseToCase);
-  // Phase 1 · out (250ms ease-in)
+  // Phase 1 · out (quick, ease-in)
+  const cssMs = v => parseFloat(getComputedStyle(document.documentElement).getPropertyValue(v)) || 0;
   targets.forEach(t => t.classList.add("is-leaving"));
-  await wait(250);
+  await wait(cssMs("--t-out"));
   // Swap content while invisible
   render(route); placeScroll(route);
   targets.forEach(t => { t.classList.remove("is-leaving"); t.classList.add("is-entering"); });
+  await firstMediaReady(els.content);
   els.content.classList.remove("dir-next");
   void document.body.offsetWidth;
-  // Phase 2 · in (250ms ease-out)
+  // Phase 2 · in (longer, eased; content follows the sidebar by --t-lag)
   targets.forEach(t => t.classList.remove("is-entering"));
-  await wait(250);
+  await wait(cssMs("--t-in") + cssMs("--t-lag"));
   els.sidebar.classList.remove("keep-shared", "keep-nav");
+  sideBox.classList.remove("is-swapping");
   busy = false;
   if (pending){ const r = pending; pending = null; navigate(r); }
 }
